@@ -83,11 +83,10 @@
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-secondary { background: #1e293b; border: 1px solid var(--border); color: #38bdf8; font-weight: 500; font-size: 0.75rem; padding: 8px; border-radius: 6px; cursor: pointer; text-align: center; }
 
-    .status-msg { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 6px; min-height: 16px; }
-
     /* Lista de opciones de búsqueda */
     .results-box { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
     .results-header { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .results-scroll { max-height: 320px; overflow-y: auto; padding-right: 2px; }
     .result-item { background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .result-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
     .result-title { font-size: 0.8rem; font-weight: 600; color: #fff; }
@@ -178,7 +177,7 @@
 
     <!-- Entrada de Alimentos -->
     <div class="card">
-      <div class="card-title">Carga de Alimentos</div>
+      <div class="card-title">Carga de Alimentos Reales</div>
       
       <div style="margin-bottom: 10px;">
         <label>Momento del día</label>
@@ -192,14 +191,14 @@
       </div>
 
       <div class="mode-switch">
-        <button class="mode-btn active" id="btn-mode-search" onclick="switchInputMode('search')">🔍 Buscar Opciones</button>
+        <button class="mode-btn active" id="btn-mode-search" onclick="switchInputMode('search')">🔍 Buscar Alimento</button>
         <button class="mode-btn" id="btn-mode-manual" onclick="switchInputMode('manual')">✍️ Carga Manual</button>
       </div>
 
-      <!-- MODO 1: BUSCADOR CON SELECCIÓN Y UNIDADES -->
+      <!-- MODO 1: BUSCADOR INSTANTÁNEO DE ALIMENTOS REALES -->
       <div id="input-mode-search">
         <div class="search-row">
-          <input type="text" id="search-query" placeholder="Ej: Arroz, Bife, Huevo..." onkeydown="if(event.key==='Enter') searchFoodOptions()">
+          <input type="text" id="search-query" placeholder="Ej: Arroz, Bife, Huevo, Lentejas..." oninput="searchFoodOptions()" onkeydown="if(event.key==='Enter') searchFoodOptions()">
           <input type="number" id="search-qty" placeholder="Cant." value="100" step="0.5" oninput="refreshResultPreviews()" onkeydown="if(event.key==='Enter') searchFoodOptions()">
           <select id="search-unit" onchange="refreshResultPreviews()">
             <option value="g" selected>g</option>
@@ -207,16 +206,15 @@
             <option value="u">u</option>
           </select>
         </div>
-        <button class="btn btn-primary" id="btn-search" onclick="searchFoodOptions()">Buscar en Base de Datos</button>
-        <div class="status-msg" id="status-msg"></div>
+        <button class="btn btn-primary" id="btn-search" onclick="searchFoodOptions()">Buscar Alimento</button>
 
         <div id="search-results-box" class="results-box" style="display: none;">
           <div class="results-header">
             <span id="results-count-label">Opciones encontradas:</span>
             <button onclick="clearSearchResults()" style="background:none; border:none; color:var(--muted); font-size:0.72rem; cursor:pointer;">Cerrar</button>
           </div>
-          <div id="search-results-list"></div>
-          <button class="btn btn-outline" onclick="openManualFromSearch()">¿No es ninguno? Cargar valores manualmente</button>
+          <div id="search-results-list" class="results-scroll"></div>
+          <button class="btn btn-outline" onclick="openManualFromSearch()">¿No está en la lista? Cargar manualmente</button>
         </div>
       </div>
 
@@ -225,7 +223,7 @@
         <div class="grid-2" style="margin-bottom: 8px;">
           <div>
             <label>Nombre del alimento</label>
-            <input type="text" id="man-name" placeholder="Ej: Empanada de carne">
+            <input type="text" id="man-name" placeholder="Ej: Guiso de lentejas casero">
           </div>
           <div>
             <label>Cantidad y unidad</label>
@@ -243,7 +241,7 @@
         <div style="margin-bottom: 8px;">
           <label>Los valores de abajo corresponden a:</label>
           <select id="man-basis">
-            <option value="100g" selected>Cada 100 g / ml (etiqueta nutricional)</option>
+            <option value="100g" selected>Cada 100 g / ml</option>
             <option value="porcion">El total de la cantidad/unidades ingresadas</option>
           </select>
         </div>
@@ -421,94 +419,196 @@
     });
   }
 
-  // Base científica estándar cada 100g (unitG = gramos por unidad, density = g/ml)
-  const CORE_DB = [
-    // Variedades de arroz (cocido y crudo/seco)
-    { name: "Arroz blanco largo fino cocido", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "USDA" },
-    { name: "Arroz blanco largo fino crudo (seco)", cal: 365, p: 7.1, c: 80.0, f: 0.7, fib: 1.3, sod: 5, src: "USDA" },
-    { name: "Arroz doble carolina cocido", cal: 135, p: 2.6, c: 29.5, f: 0.3, fib: 0.5, sod: 2, src: "USDA" },
-    { name: "Arroz doble carolina crudo (seco)", cal: 360, p: 6.8, c: 79.0, f: 0.6, fib: 1.4, sod: 4, src: "USDA" },
-    { name: "Arroz parboil / vaporizado cocido", cal: 123, p: 2.9, c: 26.0, f: 0.4, fib: 0.9, sod: 3, src: "USDA" },
-    { name: "Arroz parboil / vaporizado crudo (seco)", cal: 371, p: 7.5, c: 81.0, f: 1.0, fib: 2.2, sod: 5, src: "USDA" },
-    { name: "Arroz integral cocido", cal: 111, p: 2.6, c: 23.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
-    { name: "Arroz integral crudo (seco)", cal: 362, p: 7.5, c: 76.2, f: 2.7, fib: 3.4, sod: 5, src: "USDA" },
-    { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
-    { name: "Arroz yamaní integral crudo (seco)", cal: 362, p: 7.5, c: 76.0, f: 2.7, fib: 3.4, sod: 5, src: "USDA" },
-    { name: "Arroz basmati cocido", cal: 121, p: 3.5, c: 25.2, f: 0.4, fib: 0.4, sod: 1, src: "USDA" },
-    { name: "Arroz basmati crudo (seco)", cal: 356, p: 8.2, c: 78.0, f: 0.8, fib: 1.2, sod: 3, src: "USDA" },
-    { name: "Arroz arbóreo / carnaroli (risotto) cocido", cal: 130, p: 2.7, c: 28.5, f: 0.3, fib: 0.6, sod: 2, src: "USDA" },
-    { name: "Arroz arbóreo / carnaroli (risotto) crudo", cal: 358, p: 7.0, c: 79.0, f: 0.6, fib: 1.5, sod: 4, src: "USDA" },
-    { name: "Arroz negro / salvaje cocido", cal: 101, p: 4.0, c: 21.3, f: 0.3, fib: 1.8, sod: 3, src: "USDA" },
-    { name: "Arroz para sushi cocido", cal: 136, p: 2.4, c: 30.0, f: 0.2, fib: 0.3, sod: 120, src: "USDA" },
-    { name: "Galletas / tortitas de arroz (tipo Gallo)", cal: 387, p: 8.0, c: 81.5, f: 2.8, fib: 3.2, sod: 240, unitG: 7, src: "USDA" },
+  // Base científica estándar de alimentos reales cada 100g (USDA / Argenfoods)
+  // unitG = peso promedio en gramos por unidad | density = densidad g/ml
+  const REAL_FOODS_DB = [
+    // --- ARROCES Y DERIVADOS ---
+    { name: "Arroz blanco largo fino cocido", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "Tabla Oficial" },
+    { name: "Arroz blanco largo fino crudo (seco)", cal: 365, p: 7.1, c: 80.0, f: 0.7, fib: 1.3, sod: 5, src: "Tabla Oficial" },
+    { name: "Arroz doble carolina cocido", cal: 135, p: 2.6, c: 29.5, f: 0.3, fib: 0.5, sod: 2, src: "Tabla Oficial" },
+    { name: "Arroz doble carolina crudo (seco)", cal: 360, p: 6.8, c: 79.0, f: 0.6, fib: 1.4, sod: 4, src: "Tabla Oficial" },
+    { name: "Arroz parboil / vaporizado cocido", cal: 123, p: 2.9, c: 26.0, f: 0.4, fib: 0.9, sod: 3, src: "Tabla Oficial" },
+    { name: "Arroz parboil / vaporizado crudo (seco)", cal: 371, p: 7.5, c: 81.0, f: 1.0, fib: 2.2, sod: 5, src: "Tabla Oficial" },
+    { name: "Arroz integral cocido", cal: 111, p: 2.6, c: 23.0, f: 0.9, fib: 1.8, sod: 5, src: "Tabla Oficial" },
+    { name: "Arroz integral crudo (seco)", cal: 362, p: 7.5, c: 76.2, f: 2.7, fib: 3.4, sod: 5, src: "Tabla Oficial" },
+    { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "Tabla Oficial" },
+    { name: "Arroz yamaní integral crudo (seco)", cal: 362, p: 7.5, c: 76.0, f: 2.7, fib: 3.4, sod: 5, src: "Tabla Oficial" },
+    { name: "Arroz basmati cocido", cal: 121, p: 3.5, c: 25.2, f: 0.4, fib: 0.4, sod: 1, src: "Tabla Oficial" },
+    { name: "Arroz basmati crudo (seco)", cal: 356, p: 8.2, c: 78.0, f: 0.8, fib: 1.2, sod: 3, src: "Tabla Oficial" },
+    { name: "Arroz arbóreo / carnaroli (risotto) cocido", cal: 130, p: 2.7, c: 28.5, f: 0.3, fib: 0.6, sod: 2, src: "Tabla Oficial" },
+    { name: "Arroz arbóreo / carnaroli (risotto) crudo", cal: 358, p: 7.0, c: 79.0, f: 0.6, fib: 1.5, sod: 4, src: "Tabla Oficial" },
+    { name: "Arroz negro / salvaje cocido", cal: 101, p: 4.0, c: 21.3, f: 0.3, fib: 1.8, sod: 3, src: "Tabla Oficial" },
+    { name: "Arroz para sushi cocido", cal: 136, p: 2.4, c: 30.0, f: 0.2, fib: 0.3, sod: 120, src: "Tabla Oficial" },
+    { name: "Galletas / tortitas de arroz integral sin sal", cal: 387, p: 8.0, c: 81.5, f: 2.8, fib: 3.2, sod: 15, unitG: 7, src: "Tabla Oficial" },
 
-    // Carnes vacunas, cerdo, pollo y pescado (Argentina)
-    { name: "Pechuga de pollo cocida", cal: 165, p: 31.0, c: 0.0, f: 3.6, fib: 0.0, sod: 74, src: "USDA" },
-    { name: "Muslo / pata de pollo sin piel cocido", cal: 179, p: 24.8, c: 0.0, f: 8.2, fib: 0.0, sod: 82, src: "USDA" },
-    { name: "Bife de chorizo / angosto magro", cal: 215, p: 26.5, c: 0.0, f: 11.5, fib: 0.0, sod: 62, src: "USDA" },
-    { name: "Bife de lomo / cuadril magro", cal: 205, p: 27.5, c: 0.0, f: 10.0, fib: 0.0, sod: 60, src: "USDA" },
-    { name: "Asado de tira / costilla cocido", cal: 285, p: 23.0, c: 0.0, f: 21.0, fib: 0.0, sod: 68, src: "USDA" },
-    { name: "Vacío vacuno cocido", cal: 255, p: 24.5, c: 0.0, f: 17.0, fib: 0.0, sod: 65, src: "USDA" },
-    { name: "Entraña cocida", cal: 260, p: 24.0, c: 0.0, f: 17.5, fib: 0.0, sod: 70, src: "USDA" },
-    { name: "Matambre vacuno cocido", cal: 250, p: 25.0, c: 0.0, f: 16.0, fib: 0.0, sod: 72, src: "USDA" },
-    { name: "Nalga / Bola de lomo / Peceto cocido", cal: 190, p: 28.5, c: 0.0, f: 7.8, fib: 0.0, sod: 58, src: "USDA" },
-    { name: "Ossobuco cocido", cal: 195, p: 28.0, c: 0.0, f: 9.0, fib: 0.0, sod: 70, src: "USDA" },
-    { name: "Carne picada magra cocida", cal: 210, p: 26.0, c: 0.0, f: 11.0, fib: 0.0, sod: 65, src: "USDA" },
-    { name: "Hígado vacuno cocido", cal: 175, p: 26.5, c: 3.8, f: 4.7, fib: 0.0, sod: 79, src: "USDA" },
-    { name: "Bondiola de cerdo cocida", cal: 265, p: 23.5, c: 0.0, f: 18.5, fib: 0.0, sod: 75, src: "USDA" },
-    { name: "Solomillo / carré de cerdo magro cocido", cal: 185, p: 27.0, c: 0.0, f: 8.0, fib: 0.0, sod: 62, src: "USDA" },
-    { name: "Filete de merluza cocido", cal: 90, p: 18.0, c: 0.0, f: 1.5, fib: 0.0, sod: 85, src: "USDA" },
-    { name: "Salmón rosado cocido", cal: 206, p: 22.1, c: 0.0, f: 12.4, fib: 0.0, sod: 61, src: "USDA" },
-    { name: "Atún al natural escurrido", cal: 116, p: 26.0, c: 0.0, f: 1.0, fib: 0.0, sod: 330, unitG: 120, src: "USDA" },
+    // --- AVES ---
+    { name: "Pechuga de pollo sin piel cocida", cal: 165, p: 31.0, c: 0.0, f: 3.6, fib: 0.0, sod: 74, unitG: 220, src: "Tabla Oficial" },
+    { name: "Pechuga de pollo cruda", cal: 120, p: 22.5, c: 0.0, f: 2.6, fib: 0.0, sod: 65, unitG: 280, src: "Tabla Oficial" },
+    { name: "Muslo / pata de pollo sin piel cocido", cal: 179, p: 24.8, c: 0.0, f: 8.2, fib: 0.0, sod: 82, unitG: 130, src: "Tabla Oficial" },
+    { name: "Muslo / pata de pollo con piel cocido", cal: 226, p: 23.2, c: 0.0, f: 14.3, fib: 0.0, sod: 80, unitG: 145, src: "Tabla Oficial" },
+    { name: "Alitas de pollo cocidas", cal: 254, p: 23.8, c: 0.0, f: 17.0, fib: 0.0, sod: 85, unitG: 45, src: "Tabla Oficial" },
+    { name: "Pechuga de pavo cocida", cal: 147, p: 30.1, c: 0.0, f: 2.1, fib: 0.0, sod: 68, src: "Tabla Oficial" },
 
-    // Pastas y cereales
-    { name: "Fideos / tallarines / pasta cocida", cal: 131, p: 5.0, c: 25.0, f: 1.1, fib: 1.8, sod: 1, src: "USDA" },
-    { name: "Fideos / tallarines crudos (secos)", cal: 371, p: 13.0, c: 75.0, f: 1.5, fib: 3.2, sod: 6, src: "USDA" },
-    { name: "Fideos integrales cocidos", cal: 124, p: 5.3, c: 26.5, f: 0.5, fib: 3.9, sod: 3, src: "USDA" },
-    { name: "Ravioles de ricota / verdura cocidos", cal: 175, p: 7.5, c: 26.0, f: 4.2, fib: 1.5, sod: 280, src: "USDA" },
-    { name: "Ñoquis de papa cocidos", cal: 155, p: 3.8, c: 32.0, f: 0.8, fib: 1.6, sod: 240, src: "USDA" },
-    { name: "Avena arrollada en copos", cal: 389, p: 16.9, c: 66.0, f: 6.9, fib: 10.6, sod: 2, src: "USDA" },
-    { name: "Polenta cocida", cal: 70, p: 1.6, c: 15.0, f: 0.3, fib: 1.0, sod: 2, src: "USDA" },
+    // --- CARNES VACUNAS Y ACHURAS (ARGENTINA) ---
+    { name: "Lomo vacuno magro cocido", cal: 198, p: 28.5, c: 0.0, f: 8.5, fib: 0.0, sod: 58, src: "Tabla Oficial" },
+    { name: "Bife de cuadril magro cocido", cal: 205, p: 27.5, c: 0.0, f: 10.0, fib: 0.0, sod: 60, src: "Tabla Oficial" },
+    { name: "Bife de chorizo / bife angosto cocido", cal: 225, p: 26.2, c: 0.0, f: 12.8, fib: 0.0, sod: 62, src: "Tabla Oficial" },
+    { name: "Ojo de bife / bife ancho cocido", cal: 248, p: 24.8, c: 0.0, f: 16.0, fib: 0.0, sod: 64, src: "Tabla Oficial" },
+    { name: "Nalga / Bola de lomo / Peceto cocido", cal: 190, p: 28.5, c: 0.0, f: 7.8, fib: 0.0, sod: 58, src: "Tabla Oficial" },
+    { name: "Paleta / Roast beef vacuno cocido", cal: 208, p: 27.0, c: 0.0, f: 10.5, fib: 0.0, sod: 65, src: "Tabla Oficial" },
+    { name: "Ossobuco / garrón cocido", cal: 195, p: 28.0, c: 0.0, f: 9.0, fib: 0.0, sod: 70, src: "Tabla Oficial" },
+    { name: "Tapa de asado / tapa de nalga cocida", cal: 235, p: 25.5, c: 0.0, f: 14.2, fib: 0.0, sod: 65, src: "Tabla Oficial" },
+    { name: "Vacío vacuno cocido", cal: 255, p: 24.5, c: 0.0, f: 17.0, fib: 0.0, sod: 65, src: "Tabla Oficial" },
+    { name: "Entraña cocida", cal: 260, p: 24.0, c: 0.0, f: 17.5, fib: 0.0, sod: 70, src: "Tabla Oficial" },
+    { name: "Matambre vacuno cocido", cal: 250, p: 25.0, c: 0.0, f: 16.0, fib: 0.0, sod: 72, src: "Tabla Oficial" },
+    { name: "Asado de tira / costilla cocido", cal: 285, p: 23.0, c: 0.0, f: 21.0, fib: 0.0, sod: 68, src: "Tabla Oficial" },
+    { name: "Carne picada magra cocida", cal: 210, p: 26.0, c: 0.0, f: 11.0, fib: 0.0, sod: 65, src: "Tabla Oficial" },
+    { name: "Carne picada común cocida", cal: 270, p: 24.0, c: 0.0, f: 19.0, fib: 0.0, sod: 70, src: "Tabla Oficial" },
+    { name: "Carne vacuna magra cruda", cal: 145, p: 21.5, c: 0.0, f: 6.0, fib: 0.0, sod: 55, src: "Tabla Oficial" },
+    { name: "Hígado vacuno cocido", cal: 175, p: 26.5, c: 3.8, f: 4.7, fib: 0.0, sod: 79, src: "Tabla Oficial" },
+    { name: "Hígado vacuno crudo", cal: 135, p: 20.4, c: 3.9, f: 3.6, fib: 0.0, sod: 69, src: "Tabla Oficial" },
+    { name: "Lengua vacuna cocida", cal: 224, p: 19.3, c: 0.0, f: 15.8, fib: 0.0, sod: 65, src: "Tabla Oficial" },
+    { name: "Riñón vacuno cocido", cal: 158, p: 27.3, c: 0.0, f: 4.6, fib: 0.0, sod: 134, src: "Tabla Oficial" },
+    { name: "Molleja vacuna cocida", cal: 319, p: 18.2, c: 0.0, f: 26.8, fib: 0.0, sod: 78, src: "Tabla Oficial" },
+    { name: "Caldo de huesos casero (vacuno / pollo)", cal: 25, p: 4.5, c: 0.5, f: 0.5, fib: 0.0, sod: 90, density: 1.0, src: "Tabla Oficial" },
 
-    // Legumbres
-    { name: "Lentejas cocidas", cal: 116, p: 9.0, c: 20.0, f: 0.4, fib: 7.9, sod: 2, src: "USDA" },
-    { name: "Garbanzos cocidos", cal: 164, p: 8.9, c: 27.4, f: 2.6, fib: 7.6, sod: 7, src: "USDA" },
-    { name: "Porotos negros / colorados cocidos", cal: 132, p: 8.9, c: 23.7, f: 0.5, fib: 8.7, sod: 2, src: "USDA" },
-    { name: "Porotos blancos / alubia cocidos", cal: 139, p: 9.7, c: 25.1, f: 0.4, fib: 6.3, sod: 2, src: "USDA" },
-    { name: "Arvejas cocidas", cal: 84, p: 5.4, c: 15.6, f: 0.2, fib: 5.5, sod: 3, src: "USDA" },
-    { name: "Soja texturizada hidratada", cal: 115, p: 17.5, c: 9.0, f: 0.5, fib: 5.0, sod: 5, src: "USDA" },
+    // --- CERDO Y CORDERO ---
+    { name: "Solomillo de cerdo magro cocido", cal: 165, p: 27.5, c: 0.0, f: 5.4, fib: 0.0, sod: 60, src: "Tabla Oficial" },
+    { name: "Carré / costeleta de cerdo magra cocida", cal: 195, p: 26.5, c: 0.0, f: 9.2, fib: 0.0, sod: 64, src: "Tabla Oficial" },
+    { name: "Paleta / jamón fresco de cerdo cocido", cal: 215, p: 25.0, c: 0.0, f: 12.2, fib: 0.0, sod: 68, src: "Tabla Oficial" },
+    { name: "Bondiola de cerdo cocida", cal: 265, p: 23.5, c: 0.0, f: 18.5, fib: 0.0, sod: 75, src: "Tabla Oficial" },
+    { name: "Pechito / costillar de cerdo cocido", cal: 290, p: 22.0, c: 0.0, f: 22.0, fib: 0.0, sod: 76, src: "Tabla Oficial" },
+    { name: "Cordero magro cocido", cal: 235, p: 25.5, c: 0.0, f: 14.0, fib: 0.0, sod: 72, src: "Tabla Oficial" },
 
-    // Vegetales y tubérculos
-    { name: "Papa cocida", cal: 87, p: 1.9, c: 20.0, f: 0.1, fib: 1.8, sod: 6, unitG: 150, src: "USDA" },
-    { name: "Batata / boniato cocido", cal: 86, p: 1.6, c: 20.0, f: 0.1, fib: 3.0, sod: 36, unitG: 150, src: "USDA" },
-    { name: "Zapallo / calabaza anco cocido", cal: 40, p: 1.0, c: 9.0, f: 0.1, fib: 1.5, sod: 2, src: "USDA" },
-    { name: "Zanahoria", cal: 41, p: 0.9, c: 9.6, f: 0.2, fib: 2.8, sod: 69, unitG: 80, src: "USDA" },
-    { name: "Tomate fresco", cal: 18, p: 0.9, c: 3.9, f: 0.2, fib: 1.2, sod: 5, unitG: 120, src: "USDA" },
-    { name: "Lechuga / hojas verdes", cal: 15, p: 1.4, c: 2.9, f: 0.2, fib: 1.3, sod: 28, src: "USDA" },
-    { name: "Cebolla", cal: 40, p: 1.1, c: 9.3, f: 0.1, fib: 1.7, sod: 4, unitG: 110, src: "USDA" },
-    { name: "Morrón / pimiento rojo", cal: 31, p: 1.0, c: 6.0, f: 0.3, fib: 2.1, sod: 4, unitG: 120, src: "USDA" },
-    { name: "Brócoli cocido", cal: 35, p: 2.4, c: 7.2, f: 0.4, fib: 3.3, sod: 41, src: "USDA" },
-    { name: "Espinaca cocida", cal: 23, p: 3.0, c: 3.8, f: 0.3, fib: 2.4, sod: 70, src: "USDA" },
-    { name: "Berenjena cocida", cal: 35, p: 0.8, c: 8.7, f: 0.2, fib: 2.5, sod: 1, src: "USDA" },
-    { name: "Zapallito verde / zucchini cocido", cal: 17, p: 1.2, c: 3.1, f: 0.3, fib: 1.0, sod: 8, src: "USDA" },
-    { name: "Choclo amarillo desgranado", cal: 96, p: 3.4, c: 21.0, f: 1.5, fib: 2.4, sod: 15, src: "USDA" },
+    // --- PESCADOS Y MARISCOS (RÍO Y MAR) ---
+    { name: "Filete de merluza cocido", cal: 90, p: 18.0, c: 0.0, f: 1.5, fib: 0.0, sod: 85, src: "Tabla Oficial" },
+    { name: "Lenguado / abadejo / brótola cocido", cal: 95, p: 19.5, c: 0.0, f: 1.6, fib: 0.0, sod: 88, src: "Tabla Oficial" },
+    { name: "Salmón rosado cocido", cal: 206, p: 22.1, c: 0.0, f: 12.4, fib: 0.0, sod: 61, src: "Tabla Oficial" },
+    { name: "Trucha cocida", cal: 168, p: 23.8, c: 0.0, f: 7.2, fib: 0.0, sod: 58, src: "Tabla Oficial" },
+    { name: "Dorado de río cocido", cal: 138, p: 21.5, c: 0.0, f: 5.2, fib: 0.0, sod: 62, src: "Tabla Oficial" },
+    { name: "Surubí cocido", cal: 145, p: 20.8, c: 0.0, f: 6.4, fib: 0.0, sod: 60, src: "Tabla Oficial" },
+    { name: "Pacú cocido", cal: 218, p: 18.5, c: 0.0, f: 15.6, fib: 0.0, sod: 64, src: "Tabla Oficial" },
+    { name: "Boga cocida", cal: 152, p: 20.2, c: 0.0, f: 7.4, fib: 0.0, sod: 63, src: "Tabla Oficial" },
+    { name: "Atún al natural escurrido", cal: 116, p: 26.0, c: 0.0, f: 1.0, fib: 0.0, sod: 330, unitG: 120, src: "Tabla Oficial" },
+    { name: "Caballa al natural escurrida", cal: 167, p: 23.2, c: 0.0, f: 7.8, fib: 0.0, sod: 310, unitG: 120, src: "Tabla Oficial" },
+    { name: "Sardinas al natural / en agua escurridas", cal: 185, p: 24.6, c: 0.0, f: 9.0, fib: 0.0, sod: 320, src: "Tabla Oficial" },
+    { name: "Langostinos / camarones cocidos", cal: 99, p: 24.0, c: 0.2, f: 0.3, fib: 0.0, sod: 111, src: "Tabla Oficial" },
+    { name: "Calamar / tubitos cocidos", cal: 92, p: 15.6, c: 3.1, f: 1.4, fib: 0.0, sod: 44, src: "Tabla Oficial" },
 
-    // Huevos, lácteos, grasas y frutas
-    { name: "Huevo entero cocido / revuelto", cal: 143, p: 13.0, c: 0.7, f: 9.5, fib: 0.0, sod: 142, unitG: 55, src: "USDA" },
-    { name: "Clara de huevo", cal: 52, p: 11.0, c: 0.7, f: 0.2, fib: 0.0, sod: 166, unitG: 33, src: "USDA" },
-    { name: "Yogur griego natural", cal: 97, p: 9.0, c: 3.6, f: 5.0, fib: 0.0, sod: 36, density: 1.03, unitG: 150, src: "USDA" },
-    { name: "Yogur natural entero", cal: 61, p: 3.5, c: 4.7, f: 3.3, fib: 0.0, sod: 46, density: 1.03, unitG: 200, src: "USDA" },
-    { name: "Leche descremada", cal: 35, p: 3.4, c: 4.8, f: 0.2, fib: 0.0, sod: 44, density: 1.03, src: "USDA" },
-    { name: "Leche entera", cal: 61, p: 3.2, c: 4.8, f: 3.3, fib: 0.0, sod: 43, density: 1.03, src: "USDA" },
-    { name: "Queso port salut magro", cal: 215, p: 23.0, c: 1.0, f: 13.0, fib: 0.0, sod: 480, unitG: 30, src: "USDA" },
-    { name: "Aceite de oliva virgen extra", cal: 884, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sod: 2, density: 0.92, src: "USDA" },
-    { name: "Palta / Aguacate fresco", cal: 160, p: 2.0, c: 8.5, f: 14.7, fib: 6.7, sod: 7, unitG: 140, src: "USDA" },
-    { name: "Nueces pecán", cal: 691, p: 9.2, c: 13.9, f: 72.0, fib: 9.6, sod: 0, src: "USDA" },
-    { name: "Nueces peladas", cal: 654, p: 15.2, c: 13.7, f: 65.2, fib: 6.7, sod: 2, src: "USDA" },
-    { name: "Almendras", cal: 579, p: 21.1, c: 21.6, f: 49.9, fib: 12.5, sod: 1, src: "USDA" },
-    { name: "Banana fresca", cal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6, sod: 1, unitG: 110, src: "USDA" },
-    { name: "Banana deshidratada (sin aceite)", cal: 346, p: 3.9, c: 88.3, f: 1.8, fib: 9.9, sod: 3, src: "USDA" },
-    { name: "Manzana con cáscara", cal: 52, p: 0.3, c: 13.8, f: 0.2, fib: 2.4, sod: 1, unitG: 150, src: "USDA" }
+    // --- HUEVOS Y LÁCTEOS REALES ---
+    { name: "Huevo entero cocido / revuelto", cal: 143, p: 13.0, c: 0.7, f: 9.5, fib: 0.0, sod: 142, unitG: 55, src: "Tabla Oficial" },
+    { name: "Huevo entero crudo", cal: 143, p: 12.6, c: 0.7, f: 9.5, fib: 0.0, sod: 142, unitG: 55, src: "Tabla Oficial" },
+    { name: "Clara de huevo", cal: 52, p: 11.0, c: 0.7, f: 0.2, fib: 0.0, sod: 166, unitG: 33, src: "Tabla Oficial" },
+    { name: "Yema de huevo", cal: 322, p: 15.9, c: 3.6, f: 26.5, fib: 0.0, sod: 48, unitG: 17, src: "Tabla Oficial" },
+    { name: "Yogur griego natural casero / sin azúcar", cal: 97, p: 9.0, c: 3.6, f: 5.0, fib: 0.0, sod: 36, density: 1.03, unitG: 150, src: "Tabla Oficial" },
+    { name: "Yogur natural entero sin azúcar", cal: 61, p: 3.5, c: 4.7, f: 3.3, fib: 0.0, sod: 46, density: 1.03, unitG: 200, src: "Tabla Oficial" },
+    { name: "Yogur natural descremado sin azúcar", cal: 45, p: 4.2, c: 5.5, f: 0.4, fib: 0.0, sod: 52, density: 1.03, unitG: 200, src: "Tabla Oficial" },
+    { name: "Leche entera fluida", cal: 61, p: 3.2, c: 4.8, f: 3.3, fib: 0.0, sod: 43, density: 1.03, src: "Tabla Oficial" },
+    { name: "Leche descremada fluida", cal: 35, p: 3.4, c: 4.8, f: 0.2, fib: 0.0, sod: 44, density: 1.03, src: "Tabla Oficial" },
+    { name: "Ricota entera", cal: 174, p: 11.3, c: 3.0, f: 13.0, fib: 0.0, sod: 84, src: "Tabla Oficial" },
+    { name: "Ricota magra / descremada", cal: 138, p: 11.4, c: 5.1, f: 7.9, fib: 0.0, sod: 98, src: "Tabla Oficial" },
+    { name: "Queso port salut magro", cal: 215, p: 23.0, c: 1.0, f: 13.0, fib: 0.0, sod: 480, unitG: 30, src: "Tabla Oficial" },
+    { name: "Queso cremoso / cuartirolo", cal: 295, p: 21.0, c: 1.5, f: 22.5, fib: 0.0, sod: 540, unitG: 30, src: "Tabla Oficial" },
+    { name: "Queso tybo / barra / dambo", cal: 330, p: 24.5, c: 1.5, f: 25.0, fib: 0.0, sod: 620, unitG: 20, src: "Tabla Oficial" },
+    { name: "Queso reggianito / parmesano / sardo", cal: 392, p: 35.8, c: 3.2, f: 25.8, fib: 0.0, sod: 1100, unitG: 15, src: "Tabla Oficial" },
+    { name: "Manteca", cal: 717, p: 0.9, c: 0.1, f: 81.1, fib: 0.0, sod: 11, unitG: 10, src: "Tabla Oficial" },
+    { name: "Crema de leche", cal: 340, p: 2.1, c: 2.8, f: 36.0, fib: 0.0, sod: 34, density: 1.0, src: "Tabla Oficial" },
+
+    // --- PASTAS, CEREALES Y PANES REALES ---
+    { name: "Fideos / tallarines / pasta cocida", cal: 131, p: 5.0, c: 25.0, f: 1.1, fib: 1.8, sod: 1, src: "Tabla Oficial" },
+    { name: "Fideos / tallarines crudos (secos)", cal: 371, p: 13.0, c: 75.0, f: 1.5, fib: 3.2, sod: 6, src: "Tabla Oficial" },
+    { name: "Fideos integrales cocidos", cal: 124, p: 5.3, c: 26.5, f: 0.5, fib: 3.9, sod: 3, src: "Tabla Oficial" },
+    { name: "Ravioles de ricota / verdura cocidos", cal: 175, p: 7.5, c: 26.0, f: 4.2, fib: 1.5, sod: 280, src: "Tabla Oficial" },
+    { name: "Ñoquis de papa cocidos", cal: 155, p: 3.8, c: 32.0, f: 0.8, fib: 1.6, sod: 240, src: "Tabla Oficial" },
+    { name: "Avena arrollada en copos", cal: 389, p: 16.9, c: 66.0, f: 6.9, fib: 10.6, sod: 2, src: "Tabla Oficial" },
+    { name: "Salvado de avena", cal: 246, p: 17.3, c: 66.2, f: 7.0, fib: 15.4, sod: 4, src: "Tabla Oficial" },
+    { name: "Polenta / harina de maíz cocida", cal: 70, p: 1.6, c: 15.0, f: 0.3, fib: 1.0, sod: 2, src: "Tabla Oficial" },
+    { name: "Quinoa cocida", cal: 120, p: 4.4, c: 21.3, f: 1.9, fib: 2.8, sod: 7, src: "Tabla Oficial" },
+    { name: "Quinoa cruda (seca)", cal: 368, p: 14.1, c: 64.2, f: 6.1, fib: 7.0, sod: 5, src: "Tabla Oficial" },
+    { name: "Trigo burgol cocido", cal: 83, p: 3.1, c: 18.6, f: 0.2, fib: 4.5, sod: 5, src: "Tabla Oficial" },
+    { name: "Pan de masa madre / integral artesanal", cal: 247, p: 9.5, c: 45.0, f: 2.5, fib: 6.0, sod: 420, unitG: 35, src: "Tabla Oficial" },
+    { name: "Pan francés / miñón", cal: 274, p: 8.8, c: 55.0, f: 1.5, fib: 2.4, sod: 520, unitG: 45, src: "Tabla Oficial" },
+    { name: "Harina de trigo integral", cal: 340, p: 13.2, c: 72.0, f: 2.5, fib: 10.7, sod: 2, src: "Tabla Oficial" },
+    { name: "Harina de almendras", cal: 571, p: 21.4, c: 21.4, f: 50.0, fib: 10.7, sod: 0, src: "Tabla Oficial" },
+    { name: "Harina de garbanzos", cal: 387, p: 22.4, c: 57.8, f: 6.7, fib: 10.8, sod: 64, src: "Tabla Oficial" },
+
+    // --- LEGUMBRES ---
+    { name: "Lentejas cocidas", cal: 116, p: 9.0, c: 20.0, f: 0.4, fib: 7.9, sod: 2, src: "Tabla Oficial" },
+    { name: "Lentejas crudas (secas)", cal: 352, p: 24.6, c: 63.4, f: 1.1, fib: 10.7, sod: 6, src: "Tabla Oficial" },
+    { name: "Garbanzos cocidos", cal: 164, p: 8.9, c: 27.4, f: 2.6, fib: 7.6, sod: 7, src: "Tabla Oficial" },
+    { name: "Garbanzos crudos (secos)", cal: 378, p: 20.5, c: 63.0, f: 6.0, fib: 12.2, sod: 24, src: "Tabla Oficial" },
+    { name: "Porotos negros / colorados cocidos", cal: 132, p: 8.9, c: 23.7, f: 0.5, fib: 8.7, sod: 2, src: "Tabla Oficial" },
+    { name: "Porotos blancos / alubia cocidos", cal: 139, p: 9.7, c: 25.1, f: 0.4, fib: 6.3, sod: 2, src: "Tabla Oficial" },
+    { name: "Arvejas cocidas", cal: 84, p: 5.4, c: 15.6, f: 0.2, fib: 5.5, sod: 3, src: "Tabla Oficial" },
+    { name: "Habas cocidas", cal: 110, p: 7.6, c: 19.7, f: 0.4, fib: 5.4, sod: 5, src: "Tabla Oficial" },
+    { name: "Soja texturizada hidratada", cal: 115, p: 17.5, c: 9.0, f: 0.5, fib: 5.0, sod: 5, src: "Tabla Oficial" },
+
+    // --- VEGETALES, TUBÉRCULOS Y HONGOS ---
+    { name: "Papa cocida / al vapor / al horno", cal: 87, p: 1.9, c: 20.0, f: 0.1, fib: 1.8, sod: 6, unitG: 150, src: "Tabla Oficial" },
+    { name: "Batata / boniato cocido", cal: 86, p: 1.6, c: 20.0, f: 0.1, fib: 3.0, sod: 36, unitG: 150, src: "Tabla Oficial" },
+    { name: "Mandioca / yuca cocida", cal: 160, p: 1.4, c: 38.1, f: 0.3, fib: 1.8, sod: 14, src: "Tabla Oficial" },
+    { name: "Zapallo / calabaza anco cocido", cal: 40, p: 1.0, c: 9.0, f: 0.1, fib: 1.5, sod: 2, src: "Tabla Oficial" },
+    { name: "Zapallo cabutia / inglés cocido", cal: 45, p: 1.2, c: 10.5, f: 0.2, fib: 1.8, sod: 3, src: "Tabla Oficial" },
+    { name: "Zanahoria", cal: 41, p: 0.9, c: 9.6, f: 0.2, fib: 2.8, sod: 69, unitG: 80, src: "Tabla Oficial" },
+    { name: "Tomate fresco", cal: 18, p: 0.9, c: 3.9, f: 0.2, fib: 1.2, sod: 5, unitG: 120, src: "Tabla Oficial" },
+    { name: "Lechuga / rúcula / hojas verdes", cal: 15, p: 1.4, c: 2.9, f: 0.2, fib: 1.3, sod: 28, src: "Tabla Oficial" },
+    { name: "Espinaca cocida", cal: 23, p: 3.0, c: 3.8, f: 0.3, fib: 2.4, sod: 70, src: "Tabla Oficial" },
+    { name: "Acelga cocida", cal: 20, p: 1.9, c: 4.1, f: 0.1, fib: 2.1, sod: 179, src: "Tabla Oficial" },
+    { name: "Brócoli cocido", cal: 35, p: 2.4, c: 7.2, f: 0.4, fib: 3.3, sod: 41, src: "Tabla Oficial" },
+    { name: "Coliflor cocido", cal: 23, p: 1.8, c: 4.1, f: 0.5, fib: 2.3, sod: 15, src: "Tabla Oficial" },
+    { name: "Repollo blanco / colorado", cal: 25, p: 1.3, c: 5.8, f: 0.1, fib: 2.5, sod: 18, src: "Tabla Oficial" },
+    { name: "Cebolla", cal: 40, p: 1.1, c: 9.3, f: 0.1, fib: 1.7, sod: 4, unitG: 110, src: "Tabla Oficial" },
+    { name: "Cebolla de verdeo", cal: 32, p: 1.8, c: 7.3, f: 0.2, fib: 2.6, sod: 16, unitG: 25, src: "Tabla Oficial" },
+    { name: "Ajo", cal: 149, p: 6.4, c: 33.1, f: 0.5, fib: 2.1, sod: 17, unitG: 5, src: "Tabla Oficial" },
+    { name: "Morrón / pimiento rojo o verde", cal: 31, p: 1.0, c: 6.0, f: 0.3, fib: 2.1, sod: 4, unitG: 120, src: "Tabla Oficial" },
+    { name: "Berenjena cocida", cal: 35, p: 0.8, c: 8.7, f: 0.2, fib: 2.5, sod: 1, src: "Tabla Oficial" },
+    { name: "Zapallito verde / zucchini cocido", cal: 17, p: 1.2, c: 3.1, f: 0.3, fib: 1.0, sod: 8, src: "Tabla Oficial" },
+    { name: "Pepino fresco", cal: 15, p: 0.7, c: 3.6, f: 0.1, fib: 0.5, sod: 2, unitG: 150, src: "Tabla Oficial" },
+    { name: "Remolacha cocida", cal: 44, p: 1.7, c: 10.0, f: 0.2, fib: 2.0, sod: 77, unitG: 100, src: "Tabla Oficial" },
+    { name: "Chauchas / judías verdes cocidas", cal: 35, p: 1.9, c: 7.9, f: 0.3, fib: 3.2, sod: 1, src: "Tabla Oficial" },
+    { name: "Espárragos cocidos", cal: 22, p: 2.4, c: 4.1, f: 0.2, fib: 2.0, sod: 14, src: "Tabla Oficial" },
+    { name: "Champiñones / hongos portobello frescos", cal: 22, p: 3.1, c: 3.3, f: 0.3, fib: 1.0, sod: 5, src: "Tabla Oficial" },
+    { name: "Choclo amarillo desgranado", cal: 96, p: 3.4, c: 21.0, f: 1.5, fib: 2.4, sod: 15, src: "Tabla Oficial" },
+
+    // --- FRUTAS FRESCAS Y DESHIDRATADAS ---
+    { name: "Banana fresca", cal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6, sod: 1, unitG: 110, src: "Tabla Oficial" },
+    { name: "Banana deshidratada (sin aceite)", cal: 346, p: 3.9, c: 88.3, f: 1.8, fib: 9.9, sod: 3, src: "Tabla Oficial" },
+    { name: "Manzana con cáscara", cal: 52, p: 0.3, c: 13.8, f: 0.2, fib: 2.4, sod: 1, unitG: 150, src: "Tabla Oficial" },
+    { name: "Naranja fresca", cal: 47, p: 0.9, c: 11.8, f: 0.1, fib: 2.4, sod: 0, unitG: 140, src: "Tabla Oficial" },
+    { name: "Mandarina fresca", cal: 53, p: 0.8, c: 13.3, f: 0.3, fib: 1.8, sod: 2, unitG: 90, src: "Tabla Oficial" },
+    { name: "Pomelo fresco", cal: 42, p: 0.8, c: 10.7, f: 0.1, fib: 1.6, sod: 0, unitG: 200, src: "Tabla Oficial" },
+    { name: "Pera fresca", cal: 57, p: 0.4, c: 15.2, f: 0.1, fib: 3.1, sod: 1, unitG: 160, src: "Tabla Oficial" },
+    { name: "Durazno fresco", cal: 39, p: 0.9, c: 9.5, f: 0.3, fib: 1.5, sod: 0, unitG: 130, src: "Tabla Oficial" },
+    { name: "Frutillas frescas", cal: 32, p: 0.7, c: 7.7, f: 0.3, fib: 2.0, sod: 1, src: "Tabla Oficial" },
+    { name: "Arándanos frescos", cal: 57, p: 0.7, c: 14.5, f: 0.3, fib: 2.4, sod: 1, src: "Tabla Oficial" },
+    { name: "Moras / zarzamoras frescas", cal: 43, p: 1.4, c: 9.6, f: 0.5, fib: 5.3, sod: 1, src: "Tabla Oficial" },
+    { name: "Kiwi fresco", cal: 61, p: 1.1, c: 14.7, f: 0.5, fib: 3.0, sod: 3, unitG: 75, src: "Tabla Oficial" },
+    { name: "Mango fresco", cal: 60, p: 0.8, c: 15.0, f: 0.4, fib: 1.6, sod: 1, unitG: 200, src: "Tabla Oficial" },
+    { name: "Ananá / piña fresca", cal: 50, p: 0.5, c: 13.1, f: 0.1, fib: 1.4, sod: 1, src: "Tabla Oficial" },
+    { name: "Sandía fresca", cal: 30, p: 0.6, c: 7.6, f: 0.2, fib: 0.4, sod: 1, src: "Tabla Oficial" },
+    { name: "Uvas frescas", cal: 69, p: 0.7, c: 18.1, f: 0.2, fib: 0.9, sod: 2, src: "Tabla Oficial" },
+    { name: "Pasas de uva", cal: 299, p: 3.1, c: 79.2, f: 0.5, fib: 3.7, sod: 11, src: "Tabla Oficial" },
+    { name: "Dátiles secos sin carozo", cal: 282, p: 2.5, c: 75.0, f: 0.4, fib: 8.0, sod: 2, unitG: 8, src: "Tabla Oficial" },
+
+    // --- GRASAS SALUDABLES, FRUTOS SECOS, SEMILLAS Y NATURALES ---
+    { name: "Palta / Aguacate fresco", cal: 160, p: 2.0, c: 8.5, f: 14.7, fib: 6.7, sod: 7, unitG: 140, src: "Tabla Oficial" },
+    { name: "Aceite de oliva virgen extra", cal: 884, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sod: 2, density: 0.92, src: "Tabla Oficial" },
+    { name: "Aceite de coco virgen", cal: 862, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sod: 0, density: 0.92, src: "Tabla Oficial" },
+    { name: "Aceitunas verdes / negras", cal: 145, p: 1.0, c: 3.8, f: 15.3, fib: 3.3, sod: 735, unitG: 4, src: "Tabla Oficial" },
+    { name: "Nueces pecán", cal: 691, p: 9.2, c: 13.9, f: 72.0, fib: 9.6, sod: 0, src: "Tabla Oficial" },
+    { name: "Nueces peladas / mariposa", cal: 654, p: 15.2, c: 13.7, f: 65.2, fib: 6.7, sod: 2, src: "Tabla Oficial" },
+    { name: "Almendras", cal: 579, p: 21.1, c: 21.6, f: 49.9, fib: 12.5, sod: 1, src: "Tabla Oficial" },
+    { name: "Avellanas", cal: 628, p: 15.0, c: 16.7, f: 60.8, fib: 9.7, sod: 0, src: "Tabla Oficial" },
+    { name: "Castañas de cajú", cal: 553, p: 18.2, c: 30.2, f: 43.9, fib: 3.3, sod: 12, src: "Tabla Oficial" },
+    { name: "Maní tostado sin sal", cal: 585, p: 24.4, c: 21.5, f: 49.7, fib: 8.4, sod: 6, src: "Tabla Oficial" },
+    { name: "Pasta / mantequilla de maní 100% natural", cal: 588, p: 25.0, c: 20.0, f: 50.0, fib: 6.0, sod: 17, src: "Tabla Oficial" },
+    { name: "Semillas de chía", cal: 486, p: 16.5, c: 42.1, f: 30.7, fib: 34.4, sod: 16, src: "Tabla Oficial" },
+    { name: "Semillas de lino", cal: 534, p: 18.3, c: 28.9, f: 42.2, fib: 27.3, sod: 30, src: "Tabla Oficial" },
+    { name: "Semillas de girasol peladas", cal: 584, p: 20.8, c: 20.0, f: 51.5, fib: 8.6, sod: 9, src: "Tabla Oficial" },
+    { name: "Semillas de zapallo peladas", cal: 559, p: 30.2, c: 10.7, f: 49.0, fib: 6.0, sod: 7, src: "Tabla Oficial" },
+    { name: "Semillas de sésamo", cal: 573, p: 17.7, c: 23.4, f: 49.7, fib: 11.8, sod: 11, src: "Tabla Oficial" },
+    { name: "Cacao amargo 100% puro en polvo", cal: 228, p: 19.6, c: 57.9, f: 13.7, fib: 37.0, sod: 21, src: "Tabla Oficial" },
+    { name: "Miel pura de abejas", cal: 304, p: 0.3, c: 82.4, f: 0.0, fib: 0.2, sod: 4, density: 1.42, src: "Tabla Oficial" }
   ];
 
   function getTodayKey() {
@@ -621,103 +721,38 @@
   function matchLocalItems(query) {
     const cleanQ = normalizeText(query);
     if (!cleanQ) return [];
-    const tokens = cleanQ.split(/\s+/);
+    const tokens = cleanQ.split(/\s+/).map(t => (t.length > 4 && t.endsWith('s')) ? t.slice(0, -1) : t);
 
     const allLocal = [
       ...state.customFoods.map(f => ({ ...f, src: "Mi Base" })),
-      ...CORE_DB
+      ...REAL_FOODS_DB
     ];
 
-    return allLocal.filter(item => {
+    const matches = allLocal.filter(item => {
       const normName = normalizeText(item.name);
       const allTokensMatch = tokens.every(t => normName.includes(t));
       const reverseMatch = cleanQ.includes(normName);
       return allTokensMatch || reverseMatch;
     });
+
+    // Prioriza coincidencias que empiezan con la palabra buscada
+    matches.sort((a, b) => {
+      const aStarts = normalizeText(a.name).startsWith(cleanQ) ? 0 : 1;
+      const bStarts = normalizeText(b.name).startsWith(cleanQ) ? 0 : 1;
+      return aStarts - bStarts;
+    });
+
+    return matches;
   }
 
-  async function fetchOnlineOptions(query) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-    try {
-      const url = `https://ar.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=15`;
-      const response = await fetch(url, { signal: controller.signal });
-      clearTimeout(timer);
-      if (!response.ok) return [];
-      const data = await response.json();
-      const results = [];
-      const seen = new Set();
-
-      if (data && data.products) {
-        for (let p of data.products) {
-          const n = p.nutriments;
-          const rawName = (p.product_name_es || p.product_name || '').trim();
-          if (n && rawName) {
-            let cal = null;
-            if (n['energy-kcal_100g'] !== undefined && !isNaN(parseFloat(n['energy-kcal_100g']))) {
-              cal = parseFloat(n['energy-kcal_100g']);
-            } else if (n['energy-kcal'] !== undefined && !isNaN(parseFloat(n['energy-kcal']))) {
-              cal = parseFloat(n['energy-kcal']);
-            } else if (n['energy_100g'] !== undefined && !isNaN(parseFloat(n['energy_100g']))) {
-              cal = parseFloat(n['energy_100g']) / 4.184;
-            }
-
-            const prot = n['proteins_100g'] !== undefined ? parseFloat(n['proteins_100g']) : 0;
-            const carbs = n['carbohydrates_100g'] !== undefined ? parseFloat(n['carbohydrates_100g']) : 0;
-            const fat = n['fat_100g'] !== undefined ? parseFloat(n['fat_100g']) : 0;
-            const fib = n['fiber_100g'] !== undefined ? parseFloat(n['fiber_100g']) : 0;
-            const sod = n['sodium_100g'] !== undefined ? parseFloat(n['sodium_100g']) * 1000 : (n['salt_100g'] ? parseFloat(n['salt_100g']) * 400 : 0);
-
-            if (cal !== null && !isNaN(cal) && cal > 0) {
-              const brand = p.brands ? ` (${p.brands.split(',')[0].trim()})` : '';
-              const fullName = `${rawName}${brand}`;
-              const normKey = normalizeText(fullName);
-              if (!seen.has(normKey)) {
-                seen.add(normKey);
-                results.push({
-                  name: fullName,
-                  cal: Math.round(cal),
-                  p: Math.round((isNaN(prot) ? 0 : prot) * 10) / 10,
-                  c: Math.round((isNaN(carbs) ? 0 : carbs) * 10) / 10,
-                  f: Math.round((isNaN(fat) ? 0 : fat) * 10) / 10,
-                  fib: Math.round((isNaN(fib) ? 0 : fib) * 10) / 10,
-                  sod: Math.round(isNaN(sod) ? 0 : sod),
-                  src: "Open Food Facts"
-                });
-              }
-            }
-          }
-          if (results.length >= 10) break;
-        }
-      }
-      return results;
-    } catch (e) {
-      clearTimeout(timer);
-      return [];
-    }
-  }
-
-  async function searchFoodOptions() {
+  function searchFoodOptions() {
     const query = document.getElementById('search-query').value.trim();
-    if (!query) return;
-
-    const btn = document.getElementById('btn-search');
-    const status = document.getElementById('status-msg');
-    btn.disabled = true;
-    status.innerText = "Buscando opciones en base local y online...";
-
-    const localMatches = matchLocalItems(query);
-    if (localMatches.length > 0) {
-      currentSearchResults = [...localMatches];
-      renderSearchResults();
+    if (!query) {
+      clearSearchResults();
+      return;
     }
 
-    const onlineMatches = await fetchOnlineOptions(query);
-    currentSearchResults = [...localMatches, ...onlineMatches];
-
-    btn.disabled = false;
-    status.innerText = "";
-
+    currentSearchResults = matchLocalItems(query);
     renderSearchResults();
   }
 
@@ -731,8 +766,8 @@
     box.style.display = 'block';
 
     if (currentSearchResults.length === 0) {
-      countLabel.innerText = "Sin coincidencias exactas";
-      listEl.innerHTML = `<div style="font-size:0.75rem; color:var(--muted); padding:6px 0;">No se encontraron resultados para esa búsqueda. Usá el botón de abajo para cargarlo manualmente.</div>`;
+      countLabel.innerText = "Sin coincidencias en la base";
+      listEl.innerHTML = `<div style="font-size:0.75rem; color:var(--muted); padding:6px 0;">No se encontró ese alimento en la base oficial. Usá el botón de abajo para cargarlo manualmente y guardarlo.</div>`;
       return;
     }
 
@@ -1099,7 +1134,7 @@
       items.forEach(it => {
         const cleanSlot = (it.slot || 'Almuerzo').replace(/;/g, ',');
         const cleanName = (it.name || '').replace(/;/g, ',');
-        const cleanSrc = (it.src || 'Referencia').replace(/;/g, ',');
+        const cleanSrc = (it.src || 'Tabla Oficial').replace(/;/g, ',');
         csv += `${date};"${cleanSlot}";"${cleanName}";${it.grams};${it.cal};${it.p};${it.c};${it.f};${it.fib || 0};${it.sod || 0};"${cleanSrc}"\n`;
       });
     });
