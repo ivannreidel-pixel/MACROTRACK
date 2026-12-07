@@ -199,7 +199,7 @@
       <!-- MODO 1: BUSCADOR CON SELECCIÓN Y UNIDADES -->
       <div id="input-mode-search">
         <div class="search-row">
-          <input type="text" id="search-query" placeholder="Ej: Bife, Huevo, Lentejas..." onkeydown="if(event.key==='Enter') searchFoodOptions()">
+          <input type="text" id="search-query" placeholder="Ej: Arroz, Bife, Huevo..." onkeydown="if(event.key==='Enter') searchFoodOptions()">
           <input type="number" id="search-qty" placeholder="Cant." value="100" step="0.5" oninput="refreshResultPreviews()" onkeydown="if(event.key==='Enter') searchFoodOptions()">
           <select id="search-unit" onchange="refreshResultPreviews()">
             <option value="g" selected>g</option>
@@ -423,6 +423,25 @@
 
   // Base científica estándar cada 100g (unitG = gramos por unidad, density = g/ml)
   const CORE_DB = [
+    // Variedades de arroz (cocido y crudo/seco)
+    { name: "Arroz blanco largo fino cocido", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "USDA" },
+    { name: "Arroz blanco largo fino crudo (seco)", cal: 365, p: 7.1, c: 80.0, f: 0.7, fib: 1.3, sod: 5, src: "USDA" },
+    { name: "Arroz doble carolina cocido", cal: 135, p: 2.6, c: 29.5, f: 0.3, fib: 0.5, sod: 2, src: "USDA" },
+    { name: "Arroz doble carolina crudo (seco)", cal: 360, p: 6.8, c: 79.0, f: 0.6, fib: 1.4, sod: 4, src: "USDA" },
+    { name: "Arroz parboil / vaporizado cocido", cal: 123, p: 2.9, c: 26.0, f: 0.4, fib: 0.9, sod: 3, src: "USDA" },
+    { name: "Arroz parboil / vaporizado crudo (seco)", cal: 371, p: 7.5, c: 81.0, f: 1.0, fib: 2.2, sod: 5, src: "USDA" },
+    { name: "Arroz integral cocido", cal: 111, p: 2.6, c: 23.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
+    { name: "Arroz integral crudo (seco)", cal: 362, p: 7.5, c: 76.2, f: 2.7, fib: 3.4, sod: 5, src: "USDA" },
+    { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
+    { name: "Arroz yamaní integral crudo (seco)", cal: 362, p: 7.5, c: 76.0, f: 2.7, fib: 3.4, sod: 5, src: "USDA" },
+    { name: "Arroz basmati cocido", cal: 121, p: 3.5, c: 25.2, f: 0.4, fib: 0.4, sod: 1, src: "USDA" },
+    { name: "Arroz basmati crudo (seco)", cal: 356, p: 8.2, c: 78.0, f: 0.8, fib: 1.2, sod: 3, src: "USDA" },
+    { name: "Arroz arbóreo / carnaroli (risotto) cocido", cal: 130, p: 2.7, c: 28.5, f: 0.3, fib: 0.6, sod: 2, src: "USDA" },
+    { name: "Arroz arbóreo / carnaroli (risotto) crudo", cal: 358, p: 7.0, c: 79.0, f: 0.6, fib: 1.5, sod: 4, src: "USDA" },
+    { name: "Arroz negro / salvaje cocido", cal: 101, p: 4.0, c: 21.3, f: 0.3, fib: 1.8, sod: 3, src: "USDA" },
+    { name: "Arroz para sushi cocido", cal: 136, p: 2.4, c: 30.0, f: 0.2, fib: 0.3, sod: 120, src: "USDA" },
+    { name: "Galletas / tortitas de arroz (tipo Gallo)", cal: 387, p: 8.0, c: 81.5, f: 2.8, fib: 3.2, sod: 240, unitG: 7, src: "USDA" },
+
     // Carnes vacunas, cerdo, pollo y pescado (Argentina)
     { name: "Pechuga de pollo cocida", cal: 165, p: 31.0, c: 0.0, f: 3.6, fib: 0.0, sod: 74, src: "USDA" },
     { name: "Muslo / pata de pollo sin piel cocido", cal: 179, p: 24.8, c: 0.0, f: 8.2, fib: 0.0, sod: 82, src: "USDA" },
@@ -444,11 +463,10 @@
 
     // Pastas y cereales
     { name: "Fideos / tallarines / pasta cocida", cal: 131, p: 5.0, c: 25.0, f: 1.1, fib: 1.8, sod: 1, src: "USDA" },
+    { name: "Fideos / tallarines crudos (secos)", cal: 371, p: 13.0, c: 75.0, f: 1.5, fib: 3.2, sod: 6, src: "USDA" },
     { name: "Fideos integrales cocidos", cal: 124, p: 5.3, c: 26.5, f: 0.5, fib: 3.9, sod: 3, src: "USDA" },
     { name: "Ravioles de ricota / verdura cocidos", cal: 175, p: 7.5, c: 26.0, f: 4.2, fib: 1.5, sod: 280, src: "USDA" },
     { name: "Ñoquis de papa cocidos", cal: 155, p: 3.8, c: 32.0, f: 0.8, fib: 1.6, sod: 240, src: "USDA" },
-    { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
-    { name: "Arroz blanco / largo fino cocido", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "USDA" },
     { name: "Avena arrollada en copos", cal: 389, p: 16.9, c: 66.0, f: 6.9, fib: 10.6, sod: 2, src: "USDA" },
     { name: "Polenta cocida", cal: 70, p: 1.6, c: 15.0, f: 0.3, fib: 1.0, sod: 2, src: "USDA" },
 
@@ -619,44 +637,62 @@
   }
 
   async function fetchOnlineOptions(query) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
     try {
-      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=12`;
-      const response = await fetch(url);
+      const url = `https://ar.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=15`;
+      const response = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
       if (!response.ok) return [];
       const data = await response.json();
       const results = [];
+      const seen = new Set();
 
       if (data && data.products) {
         for (let p of data.products) {
           const n = p.nutriments;
-          const rawName = p.product_name_es || p.product_name;
+          const rawName = (p.product_name_es || p.product_name || '').trim();
           if (n && rawName) {
-            const cal = n['energy-kcal_100g'] !== undefined ? parseFloat(n['energy-kcal_100g']) : (n['energy-kcal'] ? parseFloat(n['energy-kcal']) : null);
-            const prot = n['proteins_100g'] !== undefined ? parseFloat(n['proteins_100g']) : null;
-            const carbs = n['carbohydrates_100g'] !== undefined ? parseFloat(n['carbohydrates_100g']) : null;
-            const fat = n['fat_100g'] !== undefined ? parseFloat(n['fat_100g']) : null;
-            const fib = n['fiber_100g'] !== undefined ? parseFloat(n['fiber_100g']) : 0.0;
-            const sod = n['sodium_100g'] !== undefined ? parseFloat(n['sodium_100g']) * 1000 : (n['salt_100g'] ? parseFloat(n['salt_100g']) * 400 : 0.0);
+            let cal = null;
+            if (n['energy-kcal_100g'] !== undefined && !isNaN(parseFloat(n['energy-kcal_100g']))) {
+              cal = parseFloat(n['energy-kcal_100g']);
+            } else if (n['energy-kcal'] !== undefined && !isNaN(parseFloat(n['energy-kcal']))) {
+              cal = parseFloat(n['energy-kcal']);
+            } else if (n['energy_100g'] !== undefined && !isNaN(parseFloat(n['energy_100g']))) {
+              cal = parseFloat(n['energy_100g']) / 4.184;
+            }
 
-            if (cal !== null && !isNaN(cal) && prot !== null && carbs !== null && fat !== null) {
+            const prot = n['proteins_100g'] !== undefined ? parseFloat(n['proteins_100g']) : 0;
+            const carbs = n['carbohydrates_100g'] !== undefined ? parseFloat(n['carbohydrates_100g']) : 0;
+            const fat = n['fat_100g'] !== undefined ? parseFloat(n['fat_100g']) : 0;
+            const fib = n['fiber_100g'] !== undefined ? parseFloat(n['fiber_100g']) : 0;
+            const sod = n['sodium_100g'] !== undefined ? parseFloat(n['sodium_100g']) * 1000 : (n['salt_100g'] ? parseFloat(n['salt_100g']) * 400 : 0);
+
+            if (cal !== null && !isNaN(cal) && cal > 0) {
               const brand = p.brands ? ` (${p.brands.split(',')[0].trim()})` : '';
-              results.push({
-                name: `${rawName}${brand}`,
-                cal: Math.round(cal),
-                p: Math.round(prot * 10) / 10,
-                c: Math.round(carbs * 10) / 10,
-                f: Math.round(fat * 10) / 10,
-                fib: Math.round(fib * 10) / 10,
-                sod: Math.round(sod),
-                src: "Open Food Facts"
-              });
+              const fullName = `${rawName}${brand}`;
+              const normKey = normalizeText(fullName);
+              if (!seen.has(normKey)) {
+                seen.add(normKey);
+                results.push({
+                  name: fullName,
+                  cal: Math.round(cal),
+                  p: Math.round((isNaN(prot) ? 0 : prot) * 10) / 10,
+                  c: Math.round((isNaN(carbs) ? 0 : carbs) * 10) / 10,
+                  f: Math.round((isNaN(fat) ? 0 : fat) * 10) / 10,
+                  fib: Math.round((isNaN(fib) ? 0 : fib) * 10) / 10,
+                  sod: Math.round(isNaN(sod) ? 0 : sod),
+                  src: "Open Food Facts"
+                });
+              }
             }
           }
-          if (results.length >= 8) break;
+          if (results.length >= 10) break;
         }
       }
       return results;
     } catch (e) {
+      clearTimeout(timer);
       return [];
     }
   }
@@ -671,8 +707,12 @@
     status.innerText = "Buscando opciones en base local y online...";
 
     const localMatches = matchLocalItems(query);
-    const onlineMatches = await fetchOnlineOptions(query);
+    if (localMatches.length > 0) {
+      currentSearchResults = [...localMatches];
+      renderSearchResults();
+    }
 
+    const onlineMatches = await fetchOnlineOptions(query);
     currentSearchResults = [...localMatches, ...onlineMatches];
 
     btn.disabled = false;
