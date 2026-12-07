@@ -50,9 +50,8 @@
     .card-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
     
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; display: block; }
-    select, input { width: 100%; background: #090d16; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px 10px; font-size: 0.85rem; outline: none; }
+    select, input[type="text"], input[type="number"] { width: 100%; background: #090d16; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px 10px; font-size: 0.85rem; outline: none; }
     select:focus, input:focus { border-color: var(--accent); }
     
     .progress-container { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
@@ -64,18 +63,39 @@
     .micros-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .micro-item { background: #090d16; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.72rem; display: flex; justify-content: space-between; align-items: center; }
 
-    .food-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
-    .food-row input[type="text"] { flex: 2; }
-    .food-row input[type="number"] { flex: 1; }
-    .btn-remove { background: #1c273c; border: none; color: #f87171; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+    /* Sub-pestañas Buscar / Manual */
+    .mode-switch { display: flex; background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 3px; margin-bottom: 10px; gap: 4px; }
+    .mode-btn { flex: 1; padding: 6px; background: transparent; border: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; border-radius: 6px; cursor: pointer; }
+    .mode-btn.active { background: #1e293b; color: var(--accent); }
+
+    .search-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .search-row input[type="text"] { flex: 2.2; }
+    .search-row input[type="number"] { flex: 1; }
 
     .btn { display: block; width: 100%; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; border: none; text-align: center; }
-    .btn-outline { background: transparent; border: 1px dashed var(--muted); color: var(--muted); margin-bottom: 8px; }
+    .btn-outline { background: transparent; border: 1px dashed var(--muted); color: var(--muted); margin-top: 8px; font-size: 0.78rem; padding: 8px; }
     .btn-primary { background: var(--accent); color: #022c22; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-secondary { background: #1e293b; border: 1px solid var(--border); color: #38bdf8; font-weight: 500; font-size: 0.75rem; padding: 8px; border-radius: 6px; cursor: pointer; text-align: center; }
 
     .status-msg { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 6px; min-height: 16px; }
+
+    /* Lista de opciones de búsqueda */
+    .results-box { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .results-header { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .result-item { background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .result-title { font-size: 0.8rem; font-weight: 600; color: #fff; }
+    .result-macros { font-size: 0.68rem; color: var(--muted); }
+    .result-preview { font-size: 0.7rem; color: var(--accent); font-weight: 600; }
+    .badge-src { font-size: 0.62rem; padding: 1px 5px; border-radius: 4px; background: #1e293b; color: #94a3b8; margin-left: 4px; font-weight: normal; }
+    .badge-custom { background: rgba(16, 185, 129, 0.15); color: var(--accent); }
+    .btn-pick { background: #1e293b; border: 1px solid var(--accent); color: var(--accent); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-pick:active { background: var(--accent); color: #022c22; }
+
+    /* Checkbox guardar manual */
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 0.76rem; color: #cbd5e1; cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 
     /* Estructura por momentos de comida */
     .meal-block { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; background: #0c121e; overflow: hidden; }
@@ -151,9 +171,10 @@
       </div>
     </div>
 
-    <!-- Entrada Dinámica de Alimentos -->
+    <!-- Entrada de Alimentos (Buscador con opciones + Carga Manual) -->
     <div class="card">
       <div class="card-title">Carga de Alimentos</div>
+      
       <div style="margin-bottom: 10px;">
         <label>Momento del día</label>
         <select id="meal-slot-select">
@@ -165,16 +186,91 @@
         </select>
       </div>
 
-      <div id="inputs-container">
-        <div class="food-row">
-          <input type="text" placeholder="Ej: Pollo, Arroz yamani, Huevo..." class="food-name" onkeydown="handleKey(event)">
-          <input type="number" placeholder="Gramos" class="food-grams" onkeydown="handleKey(event)">
-          <button class="btn-remove" onclick="removeRow(this)">×</button>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btn-mode-search" onclick="switchInputMode('search')">🔍 Buscar Opciones</button>
+        <button class="mode-btn" id="btn-mode-manual" onclick="switchInputMode('manual')">✍️ Carga Manual</button>
+      </div>
+
+      <!-- MODO 1: BUSCADOR CON SELECCIÓN -->
+      <div id="input-mode-search">
+        <div class="search-row">
+          <input type="text" id="search-query" placeholder="Ej: Banana deshidratada, Pollo..." onkeydown="if(event.key==='Enter') searchFoodOptions()">
+          <input type="number" id="search-grams" placeholder="Gramos" value="100" oninput="refreshResultPreviews()" onkeydown="if(event.key==='Enter') searchFoodOptions()">
+        </div>
+        <button class="btn btn-primary" id="btn-search" onclick="searchFoodOptions()">Buscar en Base de Datos</button>
+        <div class="status-msg" id="status-msg"></div>
+
+        <div id="search-results-box" class="results-box" style="display: none;">
+          <div class="results-header">
+            <span id="results-count-label">Opciones encontradas:</span>
+            <button onclick="clearSearchResults()" style="background:none; border:none; color:var(--muted); font-size:0.72rem; cursor:pointer;">Cerrar</button>
+          </div>
+          <div id="search-results-list"></div>
+          <button class="btn btn-outline" onclick="openManualFromSearch()">¿No es ninguno? Cargar valores manualmente</button>
         </div>
       </div>
-      <button class="btn btn-outline" onclick="addRow()">+ Agregar otro casillero</button>
-      <button class="btn btn-primary" id="btn-submit" onclick="processMeals()">Buscar y Registrar</button>
-      <div class="status-msg" id="status-msg"></div>
+
+      <!-- MODO 2: CARGA MANUAL DE MACROS -->
+      <div id="input-mode-manual" style="display: none;">
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <div>
+            <label>Nombre del alimento</label>
+            <input type="text" id="man-name" placeholder="Ej: Banana deshidratada">
+          </div>
+          <div>
+            <label>Gramos consumidos</label>
+            <input type="number" id="man-grams" placeholder="Ej: 30" value="100">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <label>Los valores de abajo corresponden a:</label>
+          <select id="man-basis">
+            <option value="100g" selected>Cada 100 gramos (como en las etiquetas)</option>
+            <option value="porcion">El total de la porción ingresada arriba</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <div>
+            <label>Calorías (kcal)</label>
+            <input type="number" id="man-cal" placeholder="0" step="0.1">
+          </div>
+          <div>
+            <label>Proteínas (g)</label>
+            <input type="number" id="man-p" placeholder="0" step="0.1">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <div>
+            <label>Carbohidratos (g)</label>
+            <input type="number" id="man-c" placeholder="0" step="0.1">
+          </div>
+          <div>
+            <label>Grasas (g)</label>
+            <input type="number" id="man-f" placeholder="0" step="0.1">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 4px;">
+          <div>
+            <label>Fibra (g) - opcional</label>
+            <input type="number" id="man-fib" placeholder="0" step="0.1">
+          </div>
+          <div>
+            <label>Sodio (mg) - opcional</label>
+            <input type="number" id="man-sod" placeholder="0" step="1">
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="man-save-db" checked>
+          <span>Guardar en mi base personal para futuras búsquedas</span>
+        </label>
+
+        <button class="btn btn-primary" onclick="addManualFood()">Registrar Alimento Manual</button>
+      </div>
     </div>
 
     <!-- Registro Agrupado por Momento del Día -->
@@ -203,15 +299,12 @@
           <strong id="weekly-adherence" style="color: #38bdf8;">0%</strong>
         </div>
       </div>
-      <div class="chart-container" id="weekly-chart">
-        <!-- Generación dinámica de gráfico SVG -->
-      </div>
+      <div class="chart-container" id="weekly-chart"></div>
     </div>
   </div>
 
   <!-- PESTAÑA 3: PERFIL & CALCULADORA TDEE & BACKUPS -->
   <div id="tab-perfil" class="tab-content">
-    <!-- Calculadora Mifflin-St Jeor -->
     <div class="card">
       <div class="card-title">Calculadora Metabólica (BMR / TDEE)</div>
       <div class="grid-2" style="margin-bottom: 8px;">
@@ -224,13 +317,13 @@
         </div>
         <div>
           <label>Edad (años)</label>
-          <input type="number" id="calc-age" value="30">
+          <input type="number" id="calc-age" value="38">
         </div>
       </div>
       <div class="grid-2" style="margin-bottom: 8px;">
         <div>
           <label>Peso actual (kg)</label>
-          <input type="number" id="calc-weight" value="75" step="0.5">
+          <input type="number" id="calc-weight" value="80" step="0.5">
         </div>
         <div>
           <label>Altura (cm)</label>
@@ -241,8 +334,8 @@
         <label>Nivel de Actividad Física</label>
         <select id="calc-activity">
           <option value="1.2">Sedentario (poco o nada de ejercicio)</option>
-          <option value="1.375" selected>Ligero (1 a 3 días por semana)</option>
-          <option value="1.55">Moderado (3 a 5 días por semana)</option>
+          <option value="1.375">Ligero (1 a 3 días por semana)</option>
+          <option value="1.55" selected>Moderado (3 a 5 días por semana)</option>
           <option value="1.725">Intenso (6 a 7 días intensos)</option>
         </select>
       </div>
@@ -259,8 +352,8 @@
           <label>Proteína por kg</label>
           <select id="calc-prot-ratio">
             <option value="1.6">1.6 g/kg (Moderado)</option>
-            <option value="1.8" selected>1.8 g/kg (Óptimo recomposición)</option>
-            <option value="2.0">2.0 g/kg (Definición estricta)</option>
+            <option value="1.8">1.8 g/kg (Óptimo recomposición)</option>
+            <option value="2.0" selected>2.0 g/kg (Definición estricta)</option>
             <option value="2.2">2.2 g/kg (Alto rendimiento)</option>
           </select>
         </div>
@@ -268,32 +361,30 @@
       <button class="btn btn-primary" onclick="calculateAndApplyTDEE()">Calcular y Aplicar a Metas</button>
     </div>
 
-    <!-- Ajustes Manuales Rápidos -->
     <div class="card">
       <div class="card-title">Metas Manuales Activas</div>
       <div class="grid-2">
         <div>
           <label>Calorías Diarias</label>
-          <input type="number" id="manual-cal-goal" value="2000" onchange="updateManualTargets()">
+          <input type="number" id="manual-cal-goal" value="1860" onchange="updateManualTargets()">
         </div>
         <div>
           <label>Proteína (g)</label>
-          <input type="number" id="manual-p-goal" value="150" onchange="updateManualTargets()">
+          <input type="number" id="manual-p-goal" value="160" onchange="updateManualTargets()">
         </div>
       </div>
       <div class="grid-2" style="margin-top: 8px;">
         <div>
           <label>Carbohidratos (g)</label>
-          <input type="number" id="manual-c-goal" value="200" onchange="updateManualTargets()">
+          <input type="number" id="manual-c-goal" value="170" onchange="updateManualTargets()">
         </div>
         <div>
           <label>Grasas (g)</label>
-          <input type="number" id="manual-f-goal" value="67" onchange="updateManualTargets()">
+          <input type="number" id="manual-f-goal" value="60" onchange="updateManualTargets()">
         </div>
       </div>
     </div>
 
-    <!-- Exportación y Restauración de Seguridad -->
     <div class="card">
       <div class="card-title">Seguridad y Copias de Datos</div>
       <div class="grid-2" style="margin-bottom: 8px;">
@@ -313,35 +404,36 @@
     });
   }
 
-  // Base científica estándar con Fibra (g) y Sodio (mg) por cada 100g
-  const CORE_DB = {
-    "pechuga": { name: "Pechuga de pollo cocida", cal: 165, p: 31.0, c: 0.0, f: 3.6, fib: 0.0, sod: 74, src: "USDA" },
-    "pollo": { name: "Pechuga de pollo cocida", cal: 165, p: 31.0, c: 0.0, f: 3.6, fib: 0.0, sod: 74, src: "USDA" },
-    "carne": { name: "Carne vacuna magra cocida", cal: 210, p: 26.0, c: 0.0, f: 11.0, fib: 0.0, sod: 65, src: "USDA" },
-    "bife": { name: "Bife cuadril / lomo magro", cal: 205, p: 27.0, c: 0.0, f: 10.5, fib: 0.0, sod: 60, src: "USDA" },
-    "ossobuco": { name: "Ossobuco cocido", cal: 195, p: 28.0, c: 0.0, f: 9.0, fib: 0.0, sod: 70, src: "USDA" },
-    "merluza": { name: "Filete de merluza cocido", cal: 90, p: 18.0, c: 0.0, f: 1.5, fib: 0.0, sod: 85, src: "USDA" },
-    "pescado": { name: "Pescado blanco cocido", cal: 90, p: 18.0, c: 0.0, f: 1.5, fib: 0.0, sod: 85, src: "USDA" },
-    "atun": { name: "Atún al natural escurrido", cal: 116, p: 26.0, c: 0.0, f: 1.0, fib: 0.0, sod: 330, src: "USDA" },
-    "huevo": { name: "Huevo entero cocido", cal: 143, p: 13.0, c: 0.7, f: 9.5, fib: 0.0, sod: 142, src: "USDA" },
-    "clara": { name: "Clara de huevo", cal: 52, p: 11.0, c: 0.7, f: 0.2, fib: 0.0, sod: 166, src: "USDA" },
-    "arroz yamani": { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
-    "yamani": { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
-    "arroz blanco": { name: "Arroz blanco cocido", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "USDA" },
-    "arroz": { name: "Arroz cocido estándar", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "USDA" },
-    "avena": { name: "Avena arrollada en copos", cal: 389, p: 16.9, c: 66.0, f: 6.9, fib: 10.6, sod: 2, src: "USDA" },
-    "batata": { name: "Batata cocida / asada", cal: 86, p: 1.6, c: 20.0, f: 0.1, fib: 3.0, sod: 36, src: "USDA" },
-    "papa": { name: "Papa cocida", cal: 87, p: 1.9, c: 20.0, f: 0.1, fib: 1.8, sod: 6, src: "USDA" },
-    "lentejas": { name: "Lentejas cocidas", cal: 116, p: 9.0, c: 20.0, f: 0.4, fib: 7.9, sod: 2, src: "USDA" },
-    "aceite de oliva": { name: "Aceite de oliva virgen", cal: 884, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sod: 2, src: "USDA" },
-    "aceite": { name: "Aceite vegetal", cal: 884, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sod: 2, src: "USDA" },
-    "palta": { name: "Palta / Aguacate fresco", cal: 160, p: 2.0, c: 8.5, f: 14.7, fib: 6.7, sod: 7, src: "USDA" },
-    "nueces": { name: "Nueces peladas", cal: 654, p: 15.2, c: 13.7, f: 65.2, fib: 6.7, sod: 2, src: "USDA" },
-    "almendras": { name: "Almendras", cal: 579, p: 21.1, c: 21.6, f: 49.9, fib: 12.5, sod: 1, src: "USDA" },
-    "manzana": { name: "Manzana con cáscara", cal: 52, p: 0.3, c: 13.8, f: 0.2, fib: 2.4, sod: 1, src: "USDA" },
-    "banana": { name: "Banana fresca", cal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6, sod: 1, src: "USDA" },
-    "tomate": { name: "Tomate fresco", cal: 18, p: 0.9, c: 3.9, f: 0.2, fib: 1.2, sod: 5, src: "USDA" }
-  };
+  // Base científica estándar cada 100g
+  const CORE_DB = [
+    { name: "Pechuga de pollo cocida", cal: 165, p: 31.0, c: 0.0, f: 3.6, fib: 0.0, sod: 74, src: "USDA" },
+    { name: "Carne vacuna magra cocida", cal: 210, p: 26.0, c: 0.0, f: 11.0, fib: 0.0, sod: 65, src: "USDA" },
+    { name: "Bife cuadril / lomo magro", cal: 205, p: 27.0, c: 0.0, f: 10.5, fib: 0.0, sod: 60, src: "USDA" },
+    { name: "Ossobuco cocido", cal: 195, p: 28.0, c: 0.0, f: 9.0, fib: 0.0, sod: 70, src: "USDA" },
+    { name: "Filete de merluza cocido", cal: 90, p: 18.0, c: 0.0, f: 1.5, fib: 0.0, sod: 85, src: "USDA" },
+    { name: "Atún al natural escurrido", cal: 116, p: 26.0, c: 0.0, f: 1.0, fib: 0.0, sod: 330, src: "USDA" },
+    { name: "Huevo entero cocido", cal: 143, p: 13.0, c: 0.7, f: 9.5, fib: 0.0, sod: 142, src: "USDA" },
+    { name: "Clara de huevo", cal: 52, p: 11.0, c: 0.7, f: 0.2, fib: 0.0, sod: 166, src: "USDA" },
+    { name: "Arroz yamaní cocido", cal: 112, p: 2.3, c: 24.0, f: 0.9, fib: 1.8, sod: 5, src: "USDA" },
+    { name: "Arroz yamaní integral crudo (seco)", cal: 362, p: 7.5, c: 76.0, f: 2.7, fib: 3.4, sod: 5, src: "USDA" },
+    { name: "Arroz blanco cocido", cal: 130, p: 2.7, c: 28.0, f: 0.3, fib: 0.4, sod: 2, src: "USDA" },
+    { name: "Avena arrollada en copos", cal: 389, p: 16.9, c: 66.0, f: 6.9, fib: 10.6, sod: 2, src: "USDA" },
+    { name: "Batata cocida / asada", cal: 86, p: 1.6, c: 20.0, f: 0.1, fib: 3.0, sod: 36, src: "USDA" },
+    { name: "Papa cocida", cal: 87, p: 1.9, c: 20.0, f: 0.1, fib: 1.8, sod: 6, src: "USDA" },
+    { name: "Lentejas cocidas", cal: 116, p: 9.0, c: 20.0, f: 0.4, fib: 7.9, sod: 2, src: "USDA" },
+    { name: "Aceite de oliva virgen extra", cal: 884, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sod: 2, src: "USDA" },
+    { name: "Palta / Aguacate fresco", cal: 160, p: 2.0, c: 8.5, f: 14.7, fib: 6.7, sod: 7, src: "USDA" },
+    { name: "Nueces peladas", cal: 654, p: 15.2, c: 13.7, f: 65.2, fib: 6.7, sod: 2, src: "USDA" },
+    { name: "Nueces pecán", cal: 691, p: 9.2, c: 13.9, f: 72.0, fib: 9.6, sod: 0, src: "USDA" },
+    { name: "Almendras", cal: 579, p: 21.1, c: 21.6, f: 49.9, fib: 12.5, sod: 1, src: "USDA" },
+    { name: "Manzana con cáscara", cal: 52, p: 0.3, c: 13.8, f: 0.2, fib: 2.4, sod: 1, src: "USDA" },
+    { name: "Banana fresca", cal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6, sod: 1, src: "USDA" },
+    { name: "Banana deshidratada (sin aceite)", cal: 346, p: 3.9, c: 88.3, f: 1.8, fib: 9.9, sod: 3, src: "USDA" },
+    { name: "Banana chips (deshidratada crocante)", cal: 519, p: 2.3, c: 58.4, f: 33.6, fib: 7.7, sod: 6, src: "USDA" },
+    { name: "Yogur natural entero", cal: 61, p: 3.5, c: 4.7, f: 3.3, fib: 0.0, sod: 46, src: "USDA" },
+    { name: "Yogur griego natural", cal: 97, p: 9.0, c: 3.6, f: 5.0, fib: 0.0, sod: 36, src: "USDA" },
+    { name: "Tomate fresco", cal: 18, p: 0.9, c: 3.9, f: 0.2, fib: 1.2, sod: 5, src: "USDA" }
+  ];
 
   function getTodayKey() {
     const d = new Date();
@@ -350,25 +442,28 @@
 
   let state = {
     date: getTodayKey(),
-    targetCal: 2000,
-    targetP: 150,
-    targetC: 200,
-    targetF: 67,
+    targetCal: 1860,
+    targetP: 160,
+    targetC: 170,
+    targetF: 60,
     history: {},
-    cachedWebFoods: {}
+    customFoods: []
   };
 
+  let currentSearchResults = [];
+
   function initApp() {
-    const saved = localStorage.getItem('macro_tracker_store_v3');
+    // Migra automáticamente desde v3 si existe
+    const saved = localStorage.getItem('macro_tracker_store_v4') || localStorage.getItem('macro_tracker_store_v3');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         state.history = parsed.history || {};
-        state.targetCal = parsed.targetCal || 2000;
-        state.targetP = parsed.targetP || 150;
-        state.targetC = parsed.targetC || 200;
-        state.targetF = parsed.targetF || 67;
-        state.cachedWebFoods = parsed.cachedWebFoods || {};
+        state.targetCal = parsed.targetCal || 1860;
+        state.targetP = parsed.targetP || 160;
+        state.targetC = parsed.targetC || 170;
+        state.targetF = parsed.targetF || 60;
+        state.customFoods = parsed.customFoods || [];
       } catch (e) {}
     }
 
@@ -377,8 +472,8 @@
     
     if (!state.history[state.date]) {
       state.history[state.date] = [];
-      saveState();
     }
+    saveState();
 
     syncInputsWithState();
     renderDashboard();
@@ -387,13 +482,13 @@
   }
 
   function saveState() {
-    localStorage.setItem('macro_tracker_store_v3', JSON.stringify({
+    localStorage.setItem('macro_tracker_store_v4', JSON.stringify({
       history: state.history,
       targetCal: state.targetCal,
       targetP: state.targetP,
       targetC: state.targetC,
       targetF: state.targetF,
-      cachedWebFoods: state.cachedWebFoods
+      customFoods: state.customFoods
     }));
   }
 
@@ -421,54 +516,68 @@
     }
   }
 
-  function addRow() {
-    const container = document.getElementById('inputs-container');
-    const div = document.createElement('div');
-    div.className = 'food-row';
-    div.innerHTML = `
-      <input type="text" placeholder="Alimento..." class="food-name" onkeydown="handleKey(event)">
-      <input type="number" placeholder="Gramos" class="food-grams" onkeydown="handleKey(event)">
-      <button class="btn-remove" onclick="removeRow(this)">×</button>
-    `;
-    container.appendChild(div);
-    div.querySelector('.food-name').focus();
+  function switchInputMode(mode) {
+    document.getElementById('btn-mode-search').classList.toggle('active', mode === 'search');
+    document.getElementById('btn-mode-manual').classList.toggle('active', mode === 'manual');
+    document.getElementById('input-mode-search').style.display = mode === 'search' ? 'block' : 'none';
+    document.getElementById('input-mode-manual').style.display = mode === 'manual' ? 'block' : 'none';
   }
 
-  function removeRow(btn) {
-    const rows = document.querySelectorAll('.food-row');
-    if (rows.length > 1) {
-      btn.parentElement.remove();
-    } else {
-      btn.parentElement.querySelector('.food-name').value = '';
-      btn.parentElement.querySelector('.food-grams').value = '';
-    }
+  function openManualFromSearch() {
+    const q = document.getElementById('search-query').value.trim();
+    const g = document.getElementById('search-grams').value || 100;
+    document.getElementById('man-name').value = q;
+    document.getElementById('man-grams').value = g;
+    switchInputMode('manual');
   }
 
-  function handleKey(e) {
-    if (e.key === 'Enter') processMeals();
+  function normalizeText(str) {
+    return (str || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   }
 
-  async function fetchNutritionalDataOnline(query) {
+  function matchLocalItems(query) {
+    const cleanQ = normalizeText(query);
+    if (!cleanQ) return [];
+    const tokens = cleanQ.split(/\s+/);
+
+    const allLocal = [
+      ...state.customFoods.map(f => ({ ...f, src: "Mi Base" })),
+      ...CORE_DB
+    ];
+
+    return allLocal.filter(item => {
+      const normName = normalizeText(item.name);
+      // Coincide si contiene todas las palabras buscadas o viceversa
+      const allTokensMatch = tokens.every(t => normName.includes(t));
+      const reverseMatch = cleanQ.includes(normName);
+      return allTokensMatch || reverseMatch;
+    });
+  }
+
+  async function fetchOnlineOptions(query) {
     try {
-      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=5`;
+      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=12`;
       const response = await fetch(url);
-      if (!response.ok) return null;
+      if (!response.ok) return [];
       const data = await response.json();
-      
-      if (data && data.products && data.products.length > 0) {
+      const results = [];
+
+      if (data && data.products) {
         for (let p of data.products) {
           const n = p.nutriments;
-          if (n) {
-            const cal = n['energy-kcal_100g'] || (n['energy-kcal'] ? parseFloat(n['energy-kcal']) : null);
+          const rawName = p.product_name_es || p.product_name;
+          if (n && rawName) {
+            const cal = n['energy-kcal_100g'] !== undefined ? parseFloat(n['energy-kcal_100g']) : (n['energy-kcal'] ? parseFloat(n['energy-kcal']) : null);
             const prot = n['proteins_100g'] !== undefined ? parseFloat(n['proteins_100g']) : null;
             const carbs = n['carbohydrates_100g'] !== undefined ? parseFloat(n['carbohydrates_100g']) : null;
             const fat = n['fat_100g'] !== undefined ? parseFloat(n['fat_100g']) : null;
             const fib = n['fiber_100g'] !== undefined ? parseFloat(n['fiber_100g']) : 0.0;
             const sod = n['sodium_100g'] !== undefined ? parseFloat(n['sodium_100g']) * 1000 : (n['salt_100g'] ? parseFloat(n['salt_100g']) * 400 : 0.0);
 
-            if (cal !== null && prot !== null && carbs !== null && fat !== null) {
-              return {
-                name: p.product_name_es || p.product_name || query,
+            if (cal !== null && !isNaN(cal) && prot !== null && carbs !== null && fat !== null) {
+              const brand = p.brands ? ` (${p.brands.split(',')[0].trim()})` : '';
+              results.push({
+                name: `${rawName}${brand}`,
                 cal: Math.round(cal),
                 p: Math.round(prot * 10) / 10,
                 c: Math.round(carbs * 10) / 10,
@@ -476,105 +585,191 @@
                 fib: Math.round(fib * 10) / 10,
                 sod: Math.round(sod),
                 src: "Open Food Facts"
-              };
+              });
             }
           }
+          if (results.length >= 8) break;
         }
       }
-      return null;
-    } catch (err) {
-      return null;
+      return results;
+    } catch (e) {
+      return [];
     }
   }
 
-  async function resolveFoodMacros(rawName) {
-    const clean = rawName.toLowerCase().trim();
+  async function searchFoodOptions() {
+    const query = document.getElementById('search-query').value.trim();
+    if (!query) return;
 
-    if (CORE_DB[clean]) return CORE_DB[clean];
-    for (let key in CORE_DB) {
-      if (clean.includes(key) || key.includes(clean)) return CORE_DB[key];
-    }
-
-    if (state.cachedWebFoods[clean]) return state.cachedWebFoods[clean];
-
-    const onlineResult = await fetchNutritionalDataOnline(clean);
-    if (onlineResult) {
-      state.cachedWebFoods[clean] = onlineResult;
-      saveState();
-      return onlineResult;
-    }
-
-    return null;
-  }
-
-  async function processMeals() {
-    const rows = document.querySelectorAll('.food-row');
-    const slot = document.getElementById('meal-slot-select').value;
-    const itemsToProcess = [];
-
-    rows.forEach(r => {
-      const name = r.querySelector('.food-name').value.trim();
-      const grams = parseFloat(r.querySelector('.food-grams').value);
-      if (name && !isNaN(grams) && grams > 0) {
-        itemsToProcess.push({ name, grams, slot });
-      }
-    });
-
-    if (itemsToProcess.length === 0) return;
-
-    const btn = document.getElementById('btn-submit');
+    const btn = document.getElementById('btn-search');
     const status = document.getElementById('status-msg');
     btn.disabled = true;
-    status.innerText = "Consultando base nutricional...";
+    status.innerText = "Buscando opciones en base local y online...";
 
-    const newItems = [];
-    const notFound = [];
+    const localMatches = matchLocalItems(query);
+    const onlineMatches = await fetchOnlineOptions(query);
 
-    for (let item of itemsToProcess) {
-      const macros = await resolveFoodMacros(item.name);
-      if (macros) {
-        const factor = item.grams / 100;
-        newItems.push({
-          id: Date.now() + Math.random(),
-          slot: item.slot,
-          name: macros.name || item.name,
-          grams: item.grams,
-          cal: Math.round(macros.cal * factor),
-          p: Math.round(macros.p * factor * 10) / 10,
-          c: Math.round(macros.c * factor * 10) / 10,
-          f: Math.round(macros.f * factor * 10) / 10,
-          fib: Math.round((macros.fib || 0) * factor * 10) / 10,
-          sod: Math.round((macros.sod || 0) * factor),
-          src: macros.src
-        });
-      } else {
-        notFound.push(item.name);
-      }
-    }
+    currentSearchResults = [...localMatches, ...onlineMatches];
 
     btn.disabled = false;
     status.innerText = "";
 
-    if (notFound.length > 0) {
-      alert(`No se encontró información para: "${notFound.join(', ')}". Probá un término más general.`);
+    renderSearchResults();
+  }
+
+  function renderSearchResults() {
+    const box = document.getElementById('search-results-box');
+    const listEl = document.getElementById('search-results-list');
+    const countLabel = document.getElementById('results-count-label');
+    const grams = parseFloat(document.getElementById('search-grams').value) || 100;
+
+    box.style.display = 'block';
+
+    if (currentSearchResults.length === 0) {
+      countLabel.innerText = "Sin coincidencias exactas";
+      listEl.innerHTML = `<div style="font-size:0.75rem; color:var(--muted); padding:6px 0;">No se encontraron resultados para esa búsqueda. Usá el botón de abajo para cargarlo manualmente.</div>`;
+      return;
     }
 
-    if (newItems.length > 0) {
-      if (!state.history[state.date]) state.history[state.date] = [];
-      state.history[state.date].push(...newItems);
-      saveState();
-      renderDashboard();
-      renderMeals();
+    countLabel.innerText = `Seleccioná una opción (${currentSearchResults.length}):`;
 
-      const container = document.getElementById('inputs-container');
-      container.innerHTML = `
-        <div class="food-row">
-          <input type="text" placeholder="Ej: Pollo, Arroz yamani..." class="food-name" onkeydown="handleKey(event)">
-          <input type="number" placeholder="Gramos" class="food-grams" onkeydown="handleKey(event)">
-          <button class="btn-remove" onclick="removeRow(this)">×</button>
+    listEl.innerHTML = currentSearchResults.map((item, idx) => {
+      const factor = grams / 100;
+      const previewCal = Math.round(item.cal * factor);
+      const badgeClass = item.src === 'Mi Base' ? 'badge-src badge-custom' : 'badge-src';
+
+      return `
+        <div class="result-item">
+          <div class="result-info">
+            <span class="result-title">${item.name} <span class="${badgeClass}">${item.src}</span></span>
+            <span class="result-macros">Cada 100g: ${item.cal} kcal · P:${item.p}g · C:${item.c}g · G:${item.f}g</span>
+            <span class="result-preview">Porción (${grams}g): ${previewCal} kcal</span>
+          </div>
+          <button class="btn-pick" onclick="selectSearchResult(${idx})">+ Agregar</button>
         </div>
       `;
+    }).join('');
+  }
+
+  function refreshResultPreviews() {
+    if (currentSearchResults.length > 0 && document.getElementById('search-results-box').style.display !== 'none') {
+      renderSearchResults();
     }
+  }
+
+  function clearSearchResults() {
+    currentSearchResults = [];
+    document.getElementById('search-results-box').style.display = 'none';
+  }
+
+  function selectSearchResult(index) {
+    const item = currentSearchResults[index];
+    if (!item) return;
+
+    let grams = parseFloat(document.getElementById('search-grams').value);
+    if (isNaN(grams) || grams <= 0) {
+      const inputG = prompt("¿Cuántos gramos consumiste?", "100");
+      grams = parseFloat(inputG);
+      if (isNaN(grams) || grams <= 0) return;
+    }
+
+    const slot = document.getElementById('meal-slot-select').value;
+    const factor = grams / 100;
+
+    if (!state.history[state.date]) state.history[state.date] = [];
+    state.history[state.date].push({
+      id: Date.now() + Math.random(),
+      slot: slot,
+      name: item.name,
+      grams: grams,
+      cal: Math.round(item.cal * factor),
+      p: Math.round(item.p * factor * 10) / 10,
+      c: Math.round(item.c * factor * 10) / 10,
+      f: Math.round(item.f * factor * 10) / 10,
+      fib: Math.round((item.fib || 0) * factor * 10) / 10,
+      sod: Math.round((item.sod || 0) * factor),
+      src: item.src
+    });
+
+    saveState();
+    renderDashboard();
+    renderMeals();
+
+    document.getElementById('search-query').value = '';
+    clearSearchResults();
+  }
+
+  function addManualFood() {
+    const name = document.getElementById('man-name').value.trim();
+    const grams = parseFloat(document.getElementById('man-grams').value);
+    const basis = document.getElementById('man-basis').value;
+
+    const rawCal = parseFloat(document.getElementById('man-cal').value) || 0;
+    const rawP = parseFloat(document.getElementById('man-p').value) || 0;
+    const rawC = parseFloat(document.getElementById('man-c').value) || 0;
+    const rawF = parseFloat(document.getElementById('man-f').value) || 0;
+    const rawFib = parseFloat(document.getElementById('man-fib').value) || 0;
+    const rawSod = parseFloat(document.getElementById('man-sod').value) || 0;
+    const saveToDb = document.getElementById('man-save-db').checked;
+
+    if (!name || isNaN(grams) || grams <= 0) {
+      alert("Completá el nombre del alimento y los gramos consumidos.");
+      return;
+    }
+
+    // Normalizar a valores cada 100g para guardarlo en base y calcular porción
+    const normFactor = basis === '100g' ? 1 : (100 / grams);
+    const per100 = {
+      name: name,
+      cal: Math.round(rawCal * normFactor),
+      p: Math.round(rawP * normFactor * 10) / 10,
+      c: Math.round(rawC * normFactor * 10) / 10,
+      f: Math.round(rawF * normFactor * 10) / 10,
+      fib: Math.round(rawFib * normFactor * 10) / 10,
+      sod: Math.round(rawSod * normFactor),
+      src: "Mi Base"
+    };
+
+    if (saveToDb) {
+      const existingIdx = state.customFoods.findIndex(f => normalizeText(f.name) === normalizeText(name));
+      if (existingIdx >= 0) {
+        state.customFoods[existingIdx] = per100;
+      } else {
+        state.customFoods.push(per100);
+      }
+    }
+
+    const portionFactor = grams / 100;
+    const slot = document.getElementById('meal-slot-select').value;
+
+    if (!state.history[state.date]) state.history[state.date] = [];
+    state.history[state.date].push({
+      id: Date.now() + Math.random(),
+      slot: slot,
+      name: name,
+      grams: grams,
+      cal: Math.round(per100.cal * portionFactor),
+      p: Math.round(per100.p * portionFactor * 10) / 10,
+      c: Math.round(per100.c * portionFactor * 10) / 10,
+      f: Math.round(per100.f * portionFactor * 10) / 10,
+      fib: Math.round(per100.fib * portionFactor * 10) / 10,
+      sod: Math.round(per100.sod * portionFactor),
+      src: saveToDb ? "Mi Base" : "Manual"
+    });
+
+    saveState();
+    renderDashboard();
+    renderMeals();
+
+    // Limpiar formulario manual y volver a búsqueda
+    document.getElementById('man-name').value = '';
+    document.getElementById('man-cal').value = '';
+    document.getElementById('man-p').value = '';
+    document.getElementById('man-c').value = '';
+    document.getElementById('man-f').value = '';
+    document.getElementById('man-fib').value = '';
+    document.getElementById('man-sod').value = '';
+    switchInputMode('search');
   }
 
   function deleteMeal(id) {
@@ -659,37 +854,27 @@
     container.innerHTML = html;
   }
 
-  // Calculadora BMR / TDEE (Mifflin-St Jeor)
   function calculateAndApplyTDEE() {
     const sex = document.getElementById('calc-sex').value;
-    const age = parseFloat(document.getElementById('calc-age').value) || 30;
-    const weight = parseFloat(document.getElementById('calc-weight').value) || 70;
-    const height = parseFloat(document.getElementById('calc-height').value) || 170;
-    const activity = parseFloat(document.getElementById('calc-activity').value) || 1.375;
+    const age = parseFloat(document.getElementById('calc-age').value) || 38;
+    const weight = parseFloat(document.getElementById('calc-weight').value) || 80;
+    const height = parseFloat(document.getElementById('calc-height').value) || 175;
+    const activity = parseFloat(document.getElementById('calc-activity').value) || 1.55;
     const goal = document.getElementById('calc-goal').value;
-    const protRatio = parseFloat(document.getElementById('calc-prot-ratio').value) || 1.8;
+    const protRatio = parseFloat(document.getElementById('calc-prot-ratio').value) || 2.0;
 
-    // Fórmula de Mifflin-St Jeor
     let bmr = (10 * weight) + (6.25 * height) - (5 * age);
     bmr += (sex === 'm') ? 5 : -161;
 
     let tdee = bmr * activity;
-
-    // Ajuste por objetivo
     let targetCal = tdee;
     if (goal === 'deficit') targetCal -= 400;
     else if (goal === 'superavit') targetCal += 300;
 
     targetCal = Math.round(targetCal);
-
-    // Asignación de macronutrientes científicos
     const targetP = Math.round(weight * protRatio);
-    const pCal = targetP * 4;
-
-    const targetF = Math.round(weight * 0.9); // 0.9g de grasa por kg
-    const fCal = targetF * 9;
-
-    const remainingCal = Math.max(0, targetCal - pCal - fCal);
+    const targetF = Math.round(weight * 0.9);
+    const remainingCal = Math.max(0, targetCal - (targetP * 4) - (targetF * 9));
     const targetC = Math.round(remainingCal / 4);
 
     state.targetCal = targetCal;
@@ -701,20 +886,19 @@
     syncInputsWithState();
     renderDashboard();
 
-    alert(`¡Metas Calculadas con Éxito!\n\n• Gasto Diario (TDEE): ${Math.round(tdee)} kcal\n• Meta Calórica: ${targetCal} kcal\n• Proteína: ${targetP}g (${protRatio}g/kg)\n• Carbohidratos: ${targetC}g\n• Grasas: ${targetF}g`);
+    alert(`Metas aplicadas:\n• TDEE: ${Math.round(tdee)} kcal\n• Meta: ${targetCal} kcal\n• P: ${targetP}g · C: ${targetC}g · G: ${targetF}g`);
     switchTab('diario');
   }
 
   function updateManualTargets() {
-    state.targetCal = parseInt(document.getElementById('manual-cal-goal').value) || 2000;
-    state.targetP = parseInt(document.getElementById('manual-p-goal').value) || 150;
-    state.targetC = parseInt(document.getElementById('manual-c-goal').value) || 200;
-    state.targetF = parseInt(document.getElementById('manual-f-goal').value) || 67;
+    state.targetCal = parseInt(document.getElementById('manual-cal-goal').value) || 1860;
+    state.targetP = parseInt(document.getElementById('manual-p-goal').value) || 160;
+    state.targetC = parseInt(document.getElementById('manual-c-goal').value) || 170;
+    state.targetF = parseInt(document.getElementById('manual-f-goal').value) || 60;
     saveState();
     renderDashboard();
   }
 
-  // Gráfico semanal con SVG nativo
   function renderWeeklyChart() {
     const chartEl = document.getElementById('weekly-chart');
     const days = [];
@@ -736,13 +920,12 @@
 
     document.getElementById('weekly-avg').innerText = `${avgCal} kcal`;
 
-    const target = state.targetCal || 2000;
+    const target = state.targetCal || 1860;
     const adherentDays = days.filter(d => d.cal > 0 && Math.abs(d.cal - target) <= (target * 0.15)).length;
     const adherence = daysWithData > 0 ? Math.round((adherentDays / daysWithData) * 100) : 0;
     document.getElementById('weekly-adherence').innerText = `${adherence}%`;
 
     const maxChartCal = Math.max(target * 1.25, ...days.map(d => d.cal), 2500);
-
     const svgWidth = 460;
     const svgHeight = 160;
     const barWidth = 36;
@@ -750,8 +933,6 @@
     const targetY = svgHeight - 30 - ((target / maxChartCal) * (svgHeight - 45));
 
     let svg = `<svg viewBox="0 0 ${svgWidth} ${svgHeight}" width="100%" height="100%">`;
-    
-    // Línea de meta diaria
     svg += `<line x1="10" y1="${targetY}" x2="${svgWidth - 10}" y2="${targetY}" stroke="#10b981" stroke-dasharray="4" stroke-width="1.5" />`;
     svg += `<text x="${svgWidth - 12}" y="${targetY - 5}" fill="#10b981" font-size="10" text-anchor="end">Meta ${target}</text>`;
 
@@ -773,7 +954,6 @@
     chartEl.innerHTML = svg;
   }
 
-  // Exportar historial a CSV
   function exportToCSV() {
     const dates = Object.keys(state.history).sort();
     if (dates.length === 0 || dates.every(d => state.history[d].length === 0)) {
@@ -803,7 +983,6 @@
     document.body.removeChild(link);
   }
 
-  // Copia de seguridad en JSON
   function exportBackupJSON() {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
     const link = document.createElement("a");
@@ -814,7 +993,6 @@
     document.body.removeChild(link);
   }
 
-  // Restaurar Copia de Seguridad JSON
   function triggerRestoreJSON() {
     document.getElementById('restore-file-input').click();
   }
@@ -834,14 +1012,14 @@
             if (parsed.targetP) state.targetP = parsed.targetP;
             if (parsed.targetC) state.targetC = parsed.targetC;
             if (parsed.targetF) state.targetF = parsed.targetF;
-            if (parsed.cachedWebFoods) state.cachedWebFoods = Object.assign(state.cachedWebFoods, parsed.cachedWebFoods);
+            if (parsed.customFoods) state.customFoods = parsed.customFoods;
 
             saveState();
             syncInputsWithState();
             renderDashboard();
             renderMeals();
             renderWeeklyChart();
-            alert("¡Copia de seguridad restaurada correctamente!");
+            alert("Copia de seguridad restaurada correctamente.");
             switchTab('diario');
           }
         } else {
@@ -852,7 +1030,7 @@
       }
     };
     reader.readAsText(file);
-    event.target.value = ""; // Limpiar input para permitir seleccionar el mismo archivo si es necesario
+    event.target.value = "";
   }
 
   initApp();
