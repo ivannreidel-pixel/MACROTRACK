@@ -1,4 +1,4 @@
-const CACHE_NAME = 'macrotracker-cache-v1';
+const CACHE_NAME = 'macrotracker-cache-v2';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
